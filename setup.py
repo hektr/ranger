@@ -1,8 +1,6 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
-
-from __future__ import (absolute_import, division, print_function)
 
 from hashlib import sha512
 import os
@@ -51,7 +49,7 @@ class InstallLib(install_lib):
             for exe_path in EXECUTABLES_PATHS:
                 if path.endswith(exe_path):
                     mode = ((os.stat(path).st_mode) | 0o555) & 0o7777
-                    print('changing mode of %s to %o' % (path, mode))
+                    print(f'changing mode of {path} to {mode:o}')
                     os.chmod(path, mode)
 
 
@@ -66,6 +64,7 @@ def main():
         license=ranger.__license__,
         url='https://ranger.fm',
         keywords='file-manager vim console file-launcher file-preview',
+        python_requires='>=3.11',
         classifiers=[
             'Environment :: Console',
             'Environment :: Console :: Curses',
@@ -76,14 +75,11 @@ def main():
             'Operating System :: MacOS',
             'Operating System :: POSIX',
             'Operating System :: Unix',
-            'Programming Language :: Python :: 2.6',
-            'Programming Language :: Python :: 2.7',
-            'Programming Language :: Python :: 3.1',
-            'Programming Language :: Python :: 3.2',
-            'Programming Language :: Python :: 3.3',
-            'Programming Language :: Python :: 3.4',
-            'Programming Language :: Python :: 3.5',
-            'Programming Language :: Python :: 3.6',
+            'Programming Language :: Python :: 3 :: Only',
+            'Programming Language :: Python :: 3.11',
+            'Programming Language :: Python :: 3.12',
+            'Programming Language :: Python :: 3.13',
+            'Programming Language :: Python :: 3.14',
             'Topic :: Desktop Environment :: File Managers',
             'Topic :: Utilities',
         ],
