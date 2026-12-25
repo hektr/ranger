@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import re
 import os.path
@@ -177,7 +176,7 @@ class Settings(SignalDispatcher, FileManagerAware):
                 if os.path.exists(result):
                     signal.value = result
                 else:
-                    self.fm.notify("Preview script `{0}` doesn't exist!".format(result), bad=True)
+                    self.fm.notify(f"Preview script `{result}` doesn't exist!", bad=True)
                     signal.value = None
 
         elif name == 'use_preview_script':
@@ -186,7 +185,7 @@ class Settings(SignalDispatcher, FileManagerAware):
                                bad=True)
 
     def set(self, name, value, path=None, tags=None):
-        assert name in ALLOWED_SETTINGS, "No such setting: {0}!".format(name)
+        assert name in ALLOWED_SETTINGS, f"No such setting: {name}!"
         if name not in self._settings:
             previous = None
         else:
@@ -219,7 +218,7 @@ class Settings(SignalDispatcher, FileManagerAware):
         return value
 
     def get(self, name, path=None):
-        assert name in ALLOWED_SETTINGS, "No such setting: {0}!".format(name)
+        assert name in ALLOWED_SETTINGS, f"No such setting: {name}!"
         if path:
             localpath = path
         else:
@@ -259,8 +258,7 @@ class Settings(SignalDispatcher, FileManagerAware):
         return self.get(name, None)
 
     def __iter__(self):
-        for setting in self._settings:
-            yield setting
+        yield from self._settings
 
     @staticmethod
     def types_of(name):
@@ -318,7 +316,7 @@ class Settings(SignalDispatcher, FileManagerAware):
         self._raw_set(signal.setting, signal.value, signal.path, signal.tags)
 
 
-class LocalSettings(object):  # pylint: disable=too-few-public-methods
+class LocalSettings:  # pylint: disable=too-few-public-methods
 
     def __init__(self, path, parent):
         self.__dict__['_parent'] = parent
@@ -338,8 +336,7 @@ class LocalSettings(object):  # pylint: disable=too-few-public-methods
         return self._parent.get(name, self._path)
 
     def __iter__(self):
-        for setting in self._parent._settings:  # pylint: disable=protected-access
-            yield setting
+        yield from self._parent._settings
 
     __getitem__ = __getattr__
     __setitem__ = __setattr__

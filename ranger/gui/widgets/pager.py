@@ -3,7 +3,6 @@
 
 """The pager displays text and allows you to scroll inside it."""
 
-from __future__ import (absolute_import, division, print_function)
 
 import curses
 import logging
@@ -234,7 +233,7 @@ class Pager(Widget):  # pylint: disable=too-many-instance-attributes
                         self.lines.append(line)
                         if len(self.lines) > n:
                             break
-                except (UnicodeError, IOError):
+                except (UnicodeError, OSError):
                     pass
                 return self._get_line(n, attempt_to_read=False)
             return ""

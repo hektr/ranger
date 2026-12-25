@@ -11,10 +11,8 @@ The database is contained in a local .metadata.json file.
 # TODO: Update metadata keys if a file gets renamed/moved
 # TODO: A global metadata file, maybe as a replacement for tags
 
-from __future__ import (absolute_import, division, print_function)
 
 import copy
-from io import open
 from os.path import join, dirname, exists, basename
 
 from ranger.ext.openstruct import DefaultOpenStruct as ostruct
@@ -24,7 +22,7 @@ METADATA_FILE_NAME = ".metadata.json"
 DEEP_SEARCH_DEFAULT = False
 
 
-class MetadataManager(object):
+class MetadataManager:
 
     def __init__(self):
         # metadata_cache maps filenames to dicts containing their metadata
@@ -119,11 +117,11 @@ class MetadataManager(object):
             return self.metafile_cache[metafile]
 
         if exists(metafile):
-            with open(metafile, "r", encoding="utf-8") as fobj:
+            with open(metafile, encoding="utf-8") as fobj:
                 try:
                     entries = json.load(fobj)
                 except ValueError:
-                    raise ValueError("Failed decoding JSON file %s" % metafile)
+                    raise ValueError(f"Failed decoding JSON file {metafile}")
             self.metafile_cache[metafile] = entries
             return entries
 

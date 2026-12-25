@@ -24,12 +24,10 @@ Define which colorscheme in your settings (e.g. ~/.config/ranger/rc.conf):
 set colorscheme yourschemename
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 import os.path
 from abc import abstractmethod
 from curses import color_pair
-from io import open
 
 import ranger
 from ranger.gui.color import get_color
@@ -43,7 +41,7 @@ class ColorSchemeError(Exception):
     pass
 
 
-class ColorScheme(object):
+class ColorScheme:
     """This is the class that colorschemes must inherit from.
 
     it defines the get() method, which returns the color tuple
@@ -128,7 +126,7 @@ def _colorscheme_name_to_class(signal):  # pylint: disable=too-many-branches
             signal.value = signal.previous
         else:
             signal.value = ColorScheme()
-        raise ColorSchemeError("Cannot locate colorscheme `%s'" % scheme_name)
+        raise ColorSchemeError(f"Cannot locate colorscheme `{scheme_name}'")
     else:
         if usecustom:
             allow_access_to_confdir(ranger.args.confdir, True)

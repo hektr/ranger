@@ -1,15 +1,13 @@
-# -*- encoding: utf-8 -*-
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import sys
 from unicodedata import east_asian_width
 
 from ranger import PY3
 
-ASCIIONLY = set(chr(c) for c in range(1, 128))
+ASCIIONLY = {chr(c) for c in range(1, 128)}
 NARROW = 1
 WIDE = 2
 WIDE_SYMBOLS = set('WF')
@@ -55,7 +53,7 @@ def string_to_charlist(string):
     return result
 
 
-class WideString(object):  # pylint: disable=too-few-public-methods
+class WideString:  # pylint: disable=too-few-public-methods
 
     def __init__(self, string, chars=None):
         try:

@@ -3,7 +3,6 @@
 
 """Files in this module contain helper functions used in configuration files."""
 
-from __future__ import (absolute_import, division, print_function)
 
 import ranger
 from ranger.core.linemode import LinemodeBase

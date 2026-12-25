@@ -13,7 +13,6 @@
 #
 # alt+n : list the devices
 
-from __future__ import (absolute_import, division, print_function)
 
 import subprocess
 import ranger.api
@@ -25,14 +24,14 @@ original_hook = ranger.api.hook_init
 
 
 def hook_init(fm):
-    fm.execute_console("map {key} shell -p lsblk".format(key=LIST_MOUNTS_KEY))
+    fm.execute_console(f"map {LIST_MOUNTS_KEY} shell -p lsblk")
 
     diskcmd = "lsblk -lno NAME | awk '!/[1-9]/ {sub(/sd/, \"\"); print}'"
     disks = subprocess.check_output(
         diskcmd, shell=True).decode('utf-8').replace('\r', '').replace('\n', '')
 
     for disk in disks:
-        partcmd = "lsblk -lno NAME /dev/sd{0} | sed 's/sd{0}//' | tail -n 1".format(disk)
+        partcmd = f"lsblk -lno NAME /dev/sd{disk} | sed 's/sd{disk}//' | tail -n 1"
 
         try:
             numparts = int(subprocess.check_output(
@@ -42,27 +41,28 @@ def hook_init(fm):
 
         if numparts == 0:
             # no partition, mount the whole device
-            fm.execute_console("map {key}{0} chain shell pmount sd{0}; cd /media/sd{0}".format(
-                disk, key=MOUNT_KEY))
-            fm.execute_console("map {key}{0} chain cd; chain shell pumount sd{0}".format(
-                disk, key=UMOUNT_KEY))
+            fm.execute_console(
+                f"map {MOUNT_KEY}{disk} chain shell pmount sd{disk}; cd /media/sd{disk}"
+            )
+            fm.execute_console(f"map {UMOUNT_KEY}{disk} chain cd; chain shell pumount sd{disk}")
 
         elif numparts == 1:
             # only one partition, mount the partition
             fm.execute_console(
-                "map {key}{0} chain shell pmount sd{0}1; cd /media/sd{0}1".format(
-                    disk, key=MOUNT_KEY))
-            fm.execute_console("map {key}{0} chain cd; shell pumount sd{0}1".format(
-                disk, key=UMOUNT_KEY))
+                f"map {MOUNT_KEY}{disk} chain shell pmount sd{disk}1; cd /media/sd{disk}1"
+            )
+            fm.execute_console(f"map {UMOUNT_KEY}{disk} chain cd; shell pumount sd{disk}1")
 
         else:
             # use range start 1, /dev/sd{device}0 doesn't exist
             for part in range(1, numparts + 1):
                 fm.execute_console(
-                    "map {key}{0}{1} chain shell pmount sd{0}{1}; cd /media/sd{0}{1}".format(
-                        disk, part, key=MOUNT_KEY))
-                fm.execute_console("map {key}{0}{1} chain cd; shell pumount sd{0}{1}".format(
-                    disk, part, key=UMOUNT_KEY))
+                    f"map {MOUNT_KEY}{disk}{part} "
+                    f"chain shell pmount sd{disk}{part}; cd /media/sd{disk}{part}"
+                )
+                fm.execute_console(
+                    f"map {UMOUNT_KEY}{disk}{part} chain cd; shell pumount sd{disk}{part}"
+                )
 
     return original_hook(fm)
 

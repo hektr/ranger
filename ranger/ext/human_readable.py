@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 from datetime import datetime
 
@@ -74,8 +73,8 @@ def human_readable_time(timestamp):
 if __name__ == '__main__':
 
     # XXX: This mock class is a temporary (as of 2019-01-27) hack.
-    class SettingsAwareMock(object):  # pylint: disable=too-few-public-methods
-        class settings(object):  # pylint: disable=invalid-name,too-few-public-methods
+    class SettingsAwareMock:  # pylint: disable=too-few-public-methods
+        class settings:  # pylint: disable=invalid-name,too-few-public-methods
             size_in_bytes = False
             binary_size_prefix = False
     SettingsAware = SettingsAwareMock  # noqa: F811

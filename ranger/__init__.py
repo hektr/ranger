@@ -8,7 +8,6 @@ directory hierarchy.  The secondary task of ranger is to figure out which
 program you want to use to open your files with.
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 import os
 from sys import version_info
@@ -17,7 +16,7 @@ from sys import version_info
 # Version helper
 def version_helper():
     if __release__:
-        version_string = 'ranger {0}'.format(__version__)
+        version_string = f'ranger {__version__}'
     else:
         import subprocess
         version_string = 'ranger-master {0}'

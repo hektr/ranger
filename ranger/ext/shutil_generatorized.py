@@ -1,11 +1,9 @@
 # This file was taken from the python 2.7.13 standard library and has been
 # slightly modified to do a "yield" after every 16KB of copying
 
-from __future__ import (absolute_import, division, print_function)
-
 import os
 import stat
-import sys
+from shutil import _copyxattr  # pylint: disable=no-name-in-module
 from shutil import (_samefile, rmtree, _basename, _destinsrc, Error, SpecialFileError)
 from ranger.ext.safe_path import get_safe_path
 
@@ -15,88 +13,65 @@ __all__ = ["copyfileobj", "copyfileobj_range", "copyfile", "copystat", "copy2", 
 BLOCK_SIZE = 16 * 1024
 
 
-if sys.version_info < (3, 3):
-    def copystat(src, dst):
-        """Copy all stat info (mode bits, atime, mtime, flags) from src to dst"""
-        st = os.stat(src)  # pylint: disable=invalid-name
-        mode = stat.S_IMODE(st.st_mode)
-        if hasattr(os, 'utime'):
-            try:
-                os.utime(dst, (st.st_atime, st.st_mtime))
-            except OSError:
-                pass
-        if hasattr(os, 'chmod'):
-            try:
-                os.chmod(dst, mode)
-            except OSError:
-                pass
-        if hasattr(os, 'chflags') and hasattr(st, 'st_flags'):
-            try:
-                os.chflags(dst, st.st_flags)  # pylint: disable=no-member
-            except OSError:
-                pass
-else:
-    from shutil import _copyxattr  # pylint: disable=no-name-in-module
-
-    def copystat(src, dst, follow_symlinks=True):
-        """Copy all stat info (mode bits, atime, mtime, flags) from src to dst.
+def copystat(src, dst, follow_symlinks=True):
+    """Copy all stat info (mode bits, atime, mtime, flags) from src to dst.
 
         If the optional flag `follow_symlinks` is not set, symlinks aren't followed if and
         only if both `src` and `dst` are symlinks.
 
         """
-        def _nop(*args, **kwargs):  # pylint: disable=unused-argument
-            pass
+    def _nop(*args, **kwargs):  # pylint: disable=unused-argument
+        pass
 
-        # follow symlinks (aka don't not follow symlinks)
-        follow = os.path.exists(src) and (
-            follow_symlinks or not (os.path.islink(src) and os.path.islink(dst))
-        )
-        if follow:
-            # use the real function if it exists
-            def lookup(name):
-                return getattr(os, name, _nop)
-        else:
-            # use the real function only if it exists
-            # *and* it supports follow_symlinks
-            def lookup(name):
-                fn = getattr(os, name, _nop)  # pylint: disable=invalid-name
-                if fn in os.supports_follow_symlinks:  # pylint: disable=no-member
-                    return fn
-                return _nop
+    # follow symlinks (aka don't not follow symlinks)
+    follow = os.path.exists(src) and (
+        follow_symlinks or not (os.path.islink(src) and os.path.islink(dst))
+    )
+    if follow:
+        # use the real function if it exists
+        def lookup(name):
+            return getattr(os, name, _nop)
+    else:
+        # use the real function only if it exists
+        # *and* it supports follow_symlinks
+        def lookup(name):
+            fn = getattr(os, name, _nop)  # pylint: disable=invalid-name
+            if fn in os.supports_follow_symlinks:  # pylint: disable=no-member
+                return fn
+            return _nop
 
-        st = lookup("stat")(src, follow_symlinks=follow)  # pylint: disable=invalid-name
-        mode = stat.S_IMODE(st.st_mode)
+    st = lookup("stat")(src, follow_symlinks=follow)  # pylint: disable=invalid-name
+    mode = stat.S_IMODE(st.st_mode)
+    try:
+        lookup("utime")(dst, ns=(st.st_atime_ns, st.st_mtime_ns),
+                        follow_symlinks=follow)
+    except OSError:
+        pass
+    try:
+        lookup("chmod")(dst, mode, follow_symlinks=follow)
+    except NotImplementedError:
+        # if we got a NotImplementedError, it's because
+        #   * follow_symlinks=False,
+        #   * lchown() is unavailable, and
+        #   * either
+        #       * fchownat() is unavailable or
+        #       * fchownat() doesn't implement AT_SYMLINK_NOFOLLOW.
+        #         (it returned ENOSUP.)
+        # therefore we're out of options--we simply cannot chown the
+        # symlink.  give up, suppress the error.
+        # (which is what shutil always did in this circumstance.)
+        pass
+    except OSError:
+        pass
+    if hasattr(st, 'st_flags'):
         try:
-            lookup("utime")(dst, ns=(st.st_atime_ns, st.st_mtime_ns),
-                            follow_symlinks=follow)
+            lookup("chflags")(dst, st.st_flags, follow_symlinks=follow)
         except OSError:
             pass
-        try:
-            lookup("chmod")(dst, mode, follow_symlinks=follow)
-        except NotImplementedError:
-            # if we got a NotImplementedError, it's because
-            #   * follow_symlinks=False,
-            #   * lchown() is unavailable, and
-            #   * either
-            #       * fchownat() is unavailable or
-            #       * fchownat() doesn't implement AT_SYMLINK_NOFOLLOW.
-            #         (it returned ENOSUP.)
-            # therefore we're out of options--we simply cannot chown the
-            # symlink.  give up, suppress the error.
-            # (which is what shutil always did in this circumstance.)
-            pass
-        except OSError:
-            pass
-        if hasattr(st, 'st_flags'):
-            try:
-                lookup("chflags")(dst, st.st_flags, follow_symlinks=follow)
-            except OSError:
-                pass
-        try:
-            _copyxattr(src, dst, follow_symlinks=follow)
-        except OSError:
-            pass
+    try:
+        _copyxattr(src, dst, follow_symlinks=follow)
+    except OSError:
+        pass
 
 
 def copyfileobj(fsrc, fdst, length=BLOCK_SIZE):
@@ -136,7 +111,7 @@ except AttributeError:
 def copyfile(src, dst):
     """Copy data from src to dst"""
     if _samefile(src, dst):
-        raise Error("`%s` and `%s` are the same file" % (src, dst))
+        raise Error(f"`{src}` and `{dst}` are the same file")
 
     for fn in [src, dst]:  # pylint: disable=invalid-name
         try:
@@ -147,13 +122,12 @@ def copyfile(src, dst):
         else:
             # XXX What about other special files? (sockets, devices...)
             if stat.S_ISFIFO(st.st_mode):
-                raise SpecialFileError("`%s` is a named pipe" % fn)
+                raise SpecialFileError(f"`{fn}` is a named pipe")
 
     with open(src, 'rb') as fsrc:
         with open(dst, 'wb') as fdst:
             try:
-                for done in copyfileobj_range(fsrc, fdst):
-                    yield done
+                yield from copyfileobj_range(fsrc, fdst)
                 return
             except OSError:
                 # Return to start of files first, then use old method
@@ -161,8 +135,7 @@ def copyfile(src, dst):
                 fdst.seek(0, 0)
             except NameError:
                 pass  # Just fall back if there's no copy_file_range
-            for done in copyfileobj(fsrc, fdst):
-                yield done
+            yield from copyfileobj(fsrc, fdst)
 
 
 def copy2(src, dst, overwrite=False, symlinks=False, make_safe_path=get_safe_path):
@@ -181,8 +154,7 @@ def copy2(src, dst, overwrite=False, symlinks=False, make_safe_path=get_safe_pat
             os.unlink(dst)
         os.symlink(linkto, dst)
     else:
-        for done in copyfile(src, dst):
-            yield done
+        yield from copyfile(src, dst)
         copystat(src, dst)
 
 
@@ -270,7 +242,7 @@ def copytree(
         # continue with other files
         except Error as err:
             errors.extend(err.args[0])
-        except EnvironmentError as why:
+        except OSError as why:
             errors.append((srcname, dstname, str(why)))
     try:
         copystat(src, dst)
@@ -315,13 +287,11 @@ def move(src, dst, overwrite=False, make_safe_path=get_safe_path):
     except OSError:
         if os.path.isdir(src) and not os.path.islink(src):
             if _destinsrc(src, dst):
-                raise Error("Cannot move a directory '%s' into itself '%s'." % (src, dst))
-            for done in copytree(src, real_dst, symlinks=True, overwrite=overwrite,
-                                 make_safe_path=make_safe_path):
-                yield done
+                raise Error(f"Cannot move a directory '{src}' into itself '{dst}'.")
+            yield from copytree(src, real_dst, symlinks=True, overwrite=overwrite,
+                                make_safe_path=make_safe_path)
             rmtree(src)
         else:
-            for done in copy2(src, real_dst, symlinks=True, overwrite=overwrite,
-                              make_safe_path=make_safe_path):
-                yield done
+            yield from copy2(src, real_dst, symlinks=True, overwrite=overwrite,
+                             make_safe_path=make_safe_path)
             os.unlink(src)

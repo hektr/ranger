@@ -8,11 +8,7 @@ VERSION_RIFLE = $(VERSION)
 SNAPSHOT_NAME ?= $(NAME)-$(VERSION)-$(shell git rev-parse HEAD | cut -b 1-8).tar.gz
 # Find suitable python version (need python >= 2.6 or 3.1):
 PYTHON ?= $(shell \
-	     (which python3) \
-	     || (python -c 'import sys; sys.exit(sys.version < "2.6")' && \
-	      which python) \
-	     || (python2 -c 'import sys; sys.exit(sys.version < "2.6")' && \
-	         which python2) \
+	     python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' && which python3 \
 	   )
 ifeq ($(PYTHON),)
   $(error No suitable python found.)

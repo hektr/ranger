@@ -3,7 +3,6 @@
 
 """The main function responsible to initialize the FM object and stuff."""
 
-from __future__ import (absolute_import, division, print_function)
 
 import atexit
 import locale
@@ -12,7 +11,6 @@ import shutil
 import sys
 import tempfile
 import urllib
-from io import open
 from logging import getLogger
 
 from ranger import VERSION
@@ -21,9 +19,9 @@ from ranger import VERSION
 LOG = getLogger(__name__)
 
 VERSION_MSG = [
-    'ranger version: {0}'.format(VERSION),
-    'Python version: {0}'.format(' '.join(line.strip() for line in sys.version.splitlines())),
-    'Locale: {0}'.format('.'.join(str(s) for s in locale.getlocale())),
+    f'ranger version: {VERSION}',
+    f'Python version: {" ".join(line.strip() for line in sys.version.splitlines())}',
+    f'Locale: {".".join(str(s) for s in locale.getlocale())}',
 ]
 
 
@@ -77,11 +75,11 @@ def main(
         fm = FM()
         try:
             with open(
-                fm.datapath('tagged'), 'r', encoding="utf-8", errors='replace'
+                fm.datapath('tagged'), encoding="utf-8", errors='replace'
             ) as fobj:
                 lines = fobj.readlines()
         except OSError as ex:
-            print('Unable to open `tagged` data file: {0}'.format(ex), file=sys.stderr)
+            print(f'Unable to open `tagged` data file: {ex}', file=sys.stderr)
             return 1
         for line in lines:
             if len(line) > 2 and line[1] == ':':
@@ -109,8 +107,10 @@ def main(
         if not os.access(path_abs, os.F_OK):
             paths_inaccessible += [path]
     if paths_inaccessible:
-        print('Inaccessible paths: {0}'.format(', '.join(paths_inaccessible)),
-              file=sys.stderr)
+        print(
+            f"Inaccessible paths: {', '.join(paths_inaccessible)}",
+            file=sys.stderr,
+        )
         return 1
 
     profile = None
@@ -133,7 +133,7 @@ def main(
             maps = fm.ui.keymaps['browser']
             for key in sorted(special_keys.values(), key=str):
                 if key not in maps:
-                    print("<%s>" % reversed_special_keys[key])
+                    print(f"<{reversed_special_keys[key]}>")
             for key in range(33, 127):
                 if key not in maps:
                     print(chr(key))
@@ -160,7 +160,7 @@ def main(
             tabs_datapath = fm.datapath('tabs')
             if fm.settings.save_tabs_on_exit and os.path.exists(tabs_datapath) and not args.paths:
                 try:
-                    with open(tabs_datapath, 'r', encoding="utf-8") as fobj:
+                    with open(tabs_datapath, encoding="utf-8") as fobj:
                         tabs_saved = fobj.read().partition('\0\0')
                         startup_path = fm.start_paths.pop(0)
                         fm.start_paths += tabs_saved[0].split('\0')
@@ -219,14 +219,14 @@ def main(
         ex_traceback = traceback.format_exc()
         exit_msg += '\n'.join(VERSION_MSG) + '\n'
         try:
-            exit_msg += "Current file: {0}\n".format(repr(fm.thisfile.path))
+            exit_msg += f"Current file: {repr(fm.thisfile.path)}\n"
         except Exception:  # pylint: disable=broad-except
             pass
-        exit_msg += '''
-{0}
+        exit_msg += f'''
+{ex_traceback}
 ranger crashed. Please report this traceback at:
 https://github.com/ranger/ranger/issues
-'''.format(ex_traceback)
+'''
 
         exit_code = 1
 
@@ -344,10 +344,10 @@ def parse_arguments():
             path = os.path.abspath(argval)
         except OSError as ex:
             sys.stderr.write(
-                '--{0} is not accessible: {1}\n{2}\n'.format(option, argval, str(ex)))
+                f'--{option} is not accessible: {argval}\n{str(ex)}\n')
             sys.exit(1)
         if os.path.exists(path) and not os.access(path, os.W_OK):
-            sys.stderr.write('--{0} is not writable: {1}\n'.format(option, path))
+            sys.stderr.write(f'--{option} is not writable: {path}\n')
             sys.exit(1)
         return path
 
@@ -364,7 +364,7 @@ def parse_arguments():
             except Exception as ex:  # pylint: disable=broad-except
                 sys.stderr.write(
                     "Error during the temporary cache directory cleanup:\n"
-                    "{ex}\n".format(ex=ex)
+                    f"{ex}\n"
                 )
 
     else:
@@ -482,7 +482,7 @@ def load_settings(  # pylint: disable=too-many-locals,too-many-branches,too-many
                         fm.commands.load_commands_from_module(module)
                     LOG.debug("Loaded plugin '%s'", plugin)
                 except Exception as ex:  # pylint: disable=broad-except
-                    ex_msg = "Error while loading plugin '{0}'".format(plugin)
+                    ex_msg = f"Error while loading plugin '{plugin}'"
                     LOG.error(ex_msg)
                     LOG.exception(ex)
                     fm.notify(ex_msg, bad=True)

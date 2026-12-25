@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import sys
 import curses
@@ -51,7 +50,7 @@ class CursesShortcuts(SettingsAware):
 
         try:
             self.win.addnstr(*args)
-        except (curses.error, TypeError, ValueError, TypeError):
+        except (curses.error, TypeError, ValueError):
             if len(args) > 2:
                 self.win.move(y, x)
 

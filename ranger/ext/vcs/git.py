@@ -3,7 +3,6 @@
 
 """Git module"""
 
-from __future__ import (absolute_import, division, print_function)
 
 from datetime import datetime
 import os
@@ -16,7 +15,7 @@ from .vcs import Vcs, VcsError
 def string_control_replace(string, replacement):
     """Replace all unicode control characters with replacement"""
     return ''.join(
-        (replacement if unicodedata.category(char)[0] == 'C' else char for char in string))
+        replacement if unicodedata.category(char)[0] == 'C' else char for char in string)
 
 
 class Git(Vcs):
@@ -52,7 +51,7 @@ class Git(Vcs):
         if refspec:
             args += ['-1', refspec]
         elif maxres:
-            args += ['-{0:d}'.format(maxres)]
+            args += [f'-{maxres:d}']
         if filelist:
             args += ['--'] + filelist
 
@@ -160,7 +159,7 @@ class Git(Vcs):
         if not head or not remote:
             return 'none'
 
-        output = self._run(['rev-list', '--left-right', '{0:s}...{1:s}'.format(remote, head)])
+        output = self._run(['rev-list', '--left-right', f'{remote:s}...{head:s}'])
         # pylint: disable=no-member
         ahead = re.search(r'^>', output, flags=re.MULTILINE)
         behind = re.search(r'^<', output, flags=re.MULTILINE)
@@ -189,8 +188,8 @@ class Git(Vcs):
             if rev == self.HEAD:
                 return None
             else:
-                raise VcsError('Revision {0:s} does not exist'.format(rev))
+                raise VcsError(f'Revision {rev:s} does not exist')
         elif len(log) == 1:
             return log[0]
         else:
-            raise VcsError('More than one instance of revision {0:s}'.format(rev))
+            raise VcsError(f'More than one instance of revision {rev:s}')

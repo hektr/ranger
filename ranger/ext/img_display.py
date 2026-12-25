@@ -10,7 +10,6 @@ This module provides functions to draw images in the terminal using supported
 implementations.
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 import base64
 import curses
@@ -125,10 +124,12 @@ class ImgDisplayUnsupportedException(Exception, SettingsAware):
     def __init__(self, message=None):
         if message is None:
             message = (
-                '"{0}" does not appear to be a valid setting for'
-                ' preview_images_method.'
-            ).format(self.settings.preview_images_method)
-        super(ImgDisplayUnsupportedException, self).__init__(message)
+                f'"{self.settings.preview_images_method}" '
+                'does not appear to be a valid setting for '
+                'preview_images_method.'
+            )
+
+        super().__init__(message)
 
 
 def fallback_image_displayer():
@@ -158,7 +159,7 @@ def get_image_displayer(registry_key):
     return image_displayer_class()
 
 
-class ImageDisplayer(object):
+class ImageDisplayer:
     """Image display provider functions for drawing images in the terminal"""
 
     working_dir = os.environ.get('XDG_RUNTIME_DIR', os.path.expanduser("~") or None)
@@ -205,9 +206,11 @@ class W3MImageDisplayer(ImageDisplayer, FileManagerAware):
         for path in paths:
             if path is not None and os.path.exists(path):
                 return path
-        raise ImageDisplayError("No w3mimgdisplay executable found.  Please set "
-                                "the path manually by setting the %s environment variable.  (see "
-                                "man page)" % W3MIMGDISPLAY_ENV)
+        raise ImageDisplayError(
+            "No w3mimgdisplay executable found.  Please set "
+            f"the path manually by setting the {W3MIMGDISPLAY_ENV} "
+            "environment variable.  (see man page)"
+        )
 
     def _get_font_dimensions(self):
         # Get the height and width of a character displayed in the terminal in
@@ -260,19 +263,19 @@ class W3MImageDisplayer(ImageDisplayer, FileManagerAware):
 
         fontw, fonth = self._get_font_dimensions()
 
-        cmd = "6;{x};{y};{w};{h}\n4;\n3;\n".format(
-            x=int((start_x - 0.2) * fontw),
-            y=start_y * fonth,
-            # y = int((start_y + 1) * fonth), # (for tmux top status bar)
-            w=int((width + 0.4) * fontw),
-            h=height * fonth + 1,
-            # h = (height - 1) * fonth + 1, # (for tmux top status bar)
-        )
+        x = int((start_x - 0.2) * fontw)
+        y = start_y * fonth
+        # y = int((start_y + 1) * fonth)  # (for tmux top status bar)
+        w = int((width + 0.4) * fontw)
+        h = height * fonth + 1
+        # h = (height - 1) * fonth + 1  # (for tmux top status bar)
+
+        cmd = f"6;{x};{y};{w};{h}\n4;\n3;\n"
 
         try:
             self.fm.ui.win.redrawwin()
             self.process.stdin.write(cmd)
-        except IOError as ex:
+        except OSError as ex:
             if ex.errno == errno.EPIPE:
                 return
             raise
@@ -296,7 +299,7 @@ class W3MImageDisplayer(ImageDisplayer, FileManagerAware):
         # max_height_pixels = (max_height - 1) * fonth - 2
 
         # get image size
-        cmd = "5;{path}\n".format(path=path)
+        cmd = f"5;{path}\n"
 
         self.process.stdin.write(cmd)
         self.process.stdin.flush()
@@ -318,15 +321,9 @@ class W3MImageDisplayer(ImageDisplayer, FileManagerAware):
 
         start_x = int((start_x - 0.2) * fontw) + self.fm.settings.w3m_offset
         start_y = (start_y * fonth) + self.fm.settings.w3m_offset
+        # start_y = ((start_y + 1) * fonth) + self.fm.settings.w3m_offset (for tmux top status bar)
 
-        return "0;1;{x};{y};{w};{h};;;;;{filename}\n4;\n3;\n".format(
-            x=start_x,
-            y=start_y,
-            # y = (start_y + 1) * fonth, # (for tmux top status bar)
-            w=width,
-            h=height,
-            filename=path,
-        )
+        return f"0;1;{start_x};{start_y};{width};{height};;;;;{path}\n4;\n3;\n"
 
     def quit(self):
         if self.is_initialized and self.process and self.process.poll() is None:
@@ -370,12 +367,10 @@ class ITerm2ImageDisplayer(ImageDisplayer, FileManagerAware):
             display_protocol += "Ptmux;\033\033"
             close_protocol += "\033\\"
 
-        text = "{0}]1337;File=inline=1;preserveAspectRatio=0;size={1};width={2}px:{3}{4}\n".format(
-            display_protocol,
-            str(byte_size),
-            str(int(image_width)),
-            content,
-            close_protocol)
+        text = (
+            f"{display_protocol}]1337;File=inline=1;preserveAspectRatio=0;"
+            f"size={str(byte_size)};width={str(int(image_width))}px:{content}{close_protocol}\n"
+        )
         return text
 
     def _fit_width(self, width, height, max_cols, max_rows):
@@ -463,11 +458,11 @@ class SixelImageDisplayer(ImageDisplayer, FileManagerAware):
         if os.path.exists(path):
             # pylint: disable=consider-using-dict-comprehension
             # COMPAT Dictionary comprehensions didn't exist before 2.7
-            self.cache = dict([
-                (ce, cd)
+            self.cache = {
+                ce: cd
                 for ce, cd in self.cache.items()
                 if ce.inode != os.stat(path).st_ino
-            ])
+            }
 
     def _sixel_cache(self, path, width, height):
         stat = os.stat(path)
@@ -488,7 +483,7 @@ class SixelImageDisplayer(ImageDisplayer, FileManagerAware):
                     list(MAGICK_CONVERT_CMD_BASE) + [
                         path + "[0]",
                         "-geometry",
-                        "{0}x{1}>".format(fit_width, fit_height),
+                        f"{fit_width}x{fit_height}>",
                         "-dither",
                         sixel_dithering,
                         "sixel:-",
@@ -558,21 +553,18 @@ class TerminologyImageDisplayer(ImageDisplayer, FileManagerAware):
     def draw(self, path, start_x, start_y, width, height):
         with temporarily_moved_cursor(start_y, start_x):
             # Write intent
-            sys.stdout.write("%s}ic#%d;%d;%s%s" % (
-                self.display_protocol,
-                width, height,
-                path,
-                self.close_protocol))
+            sys.stdout.write(
+                f"{self.display_protocol}}}ic#{width};{height};{path}{self.close_protocol}"
+            )
 
             # Write Replacement commands ('#')
             for y in range(0, height):
                 move_cur(start_y + y, start_x)
-                sys.stdout.write("%s}ib%s%s%s}ie%s\n" % (  # needs a newline to work
-                    self.display_protocol,
-                    self.close_protocol,
-                    "#" * width,
-                    self.display_protocol,
-                    self.close_protocol))
+                sys.stdout.write(  # needs a newline to work
+                    f"{self.display_protocol}}}ib{self.close_protocol}"
+                    f"{'#' * width}"
+                    f"{self.display_protocol}}}ie{self.close_protocol}\n"
+                )
 
     def clear(self, start_x, start_y, width, height):
         self.fm.ui.win.redrawwin()
@@ -649,9 +641,7 @@ class URXVTImageDisplayer(ImageDisplayer, FileManagerAware):
         sys.stdout.write(
             self.display_protocol
             + path
-            + ";{pct_width}x{pct_height}+{pct_x}+{pct_y}:op=keep-aspect".format(
-                pct_width=pct_width, pct_height=pct_height, pct_x=pct_x, pct_y=pct_y
-            )
+            + f";{pct_width}x{pct_height}+{pct_x}+{pct_y}:op=keep-aspect"
             + self.close_protocol
         )
         sys.stdout.flush()
@@ -814,15 +804,13 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
                 # present. This is prone to race conditions, TOCTOU.
                 if not os.path.isdir(self.temp_file_dir):
                     raise ImgDisplayUnsupportedException(
-                        "Could not create temporary directory for previews : {d}".format(
-                            d=self.temp_file_dir
-                        )
+                        f"Could not create temporary directory for previews : {self.temp_file_dir}"
                     )
         elif b'EBADF' in resp:
             self.stream = True
         else:
             raise ImgDisplayUnsupportedException(
-                'unexpected response from terminal emulator: {r}'.format(r=resp))
+                f'unexpected response from terminal emulator: {resp}')
 
         # get the image manipulation backend
         try:
@@ -937,7 +925,7 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
         if b'OK' in resp:
             return
         else:
-            raise ImageDisplayError('kitty graphics protocol replied "{r}"'.format(r=resp))
+            raise ImageDisplayError(f'kitty graphics protocol replied "{resp}"')
 
     def clear(self, start_x, start_y, width, height):
         # let's assume that every time ranger call this
@@ -955,7 +943,7 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
         self.fm.ui.win.refresh()
 
     def _format_cmd_str(self, cmd, payload=None, max_slice_len=2048):
-        central_blk = ','.join(["{k}={v}".format(k=k, v=v)
+        central_blk = ','.join([f"{k}={v}"
                                 for k, v in cmd.items()]).encode('ascii')
         if payload is not None:
             # we add the m key to signal a multiframe communication
@@ -976,8 +964,10 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
     # are specified with diacritics listed in [rowcolumn-diacritics.txt]
     def _print_placeholder(self, image_id, x, y, width, height):
         # we encode the image ID in the foreground
-        foreground = "\x1b[38;2;{a};{b};{c}m".format(
-            a=(image_id >> 16) % 255, b=(image_id >> 8) % 255, c=image_id % 255)
+        foreground = (
+            f"\x1b[38;2;{(image_id >> 16) % 255};"
+            f"{(image_id >> 8) % 255};{image_id % 255}m"
+        )
         restore = "\x1b[39m"
 
         # fill the rectangle with the placeholder
@@ -988,8 +978,7 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
             for j in range(width):
                 # we use the diacritics to specify the row and the column value
                 self._write(
-                    '{0}{1}{2}'
-                    .format(self.placeholder, self.diacritics[i], self.diacritics[j])
+                    f'{self.placeholder}{self.diacritics[i]}{self.diacritics[j]}'
                     .encode(self.fsenc), wrap=False)
         self._write(restore.encode(self.fsenc), wrap=False)
 

@@ -3,7 +3,6 @@
 
 # TODO: Add an optional "!" to all commands and set a flag if it's there
 
-from __future__ import (absolute_import, division, print_function)
 
 import os
 import re
@@ -53,7 +52,7 @@ class CommandContainer(FileManagerAware):
         cmd_name = full_command.split()[0]
         cmd_cls = self.get_command(cmd_name)
         if cmd_cls is None:
-            self.fm.notify('alias failed: No such command: {0}'.format(cmd_name), bad=True)
+            self.fm.notify(f'alias failed: No such command: {cmd_name}', bad=True)
         else:
             self.commands[name] = _command_init(command_alias_factory(name, cmd_cls, full_command))
 
@@ -384,7 +383,7 @@ class Command(FileManagerAware):
 def command_alias_factory(name, cls, full_command):
     class CommandAlias(cls):   # pylint: disable=too-few-public-methods
         def __init__(self, line, *args, **kwargs):
-            super(CommandAlias, self).__init__(
+            super().__init__(
                 (full_command + ''.join(_ALIAS_LINE_RE.split(line)[1:])), *args, **kwargs)
 
     CommandAlias.__name__ = name
@@ -440,7 +439,7 @@ def command_function_factory(func):
             except TypeError:
                 if ranger.args.debug:
                     raise
-                self.fm.notify("Bad arguments for %s: %s, %s" % (func.__name__, args, kwargs),
+                self.fm.notify(f"Bad arguments for {func.__name__}: {args}, {kwargs}",
                                bad=True)
 
             return None

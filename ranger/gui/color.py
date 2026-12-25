@@ -13,7 +13,6 @@ attr ^= reverse
 bool(attr & reverse) # => False
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 import curses
 

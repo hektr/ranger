@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import curses
 
@@ -161,13 +160,16 @@ class Displayable(  # pylint: disable=too-many-instance-attributes
                 wid = maxx - x
 
             if x < 0 or y < 0:
-                self.fm.notify("Warning: Subwindow origin below zero for <%s> "
-                               "(x = %d, y = %d)" % (self, x, y), bad=True)
+                self.fm.notify(
+                    f"Warning: Subwindow origin below zero for <{self}> "
+                    f"(x = {x}, y = {y})",
+                    bad=True,
+                )
 
             if x + wid > maxx or y + hei > maxy:
                 self.fm.notify(
-                    "Warning: Subwindow size out of bounds for <%s> "
-                    "(x = %d, y = %d, hei = %d, wid = %d)" % (self, x, y, hei, wid),
+                    f"Warning: Subwindow size out of bounds for <{self}> "
+                    f"(x = {x}, y = {y}, hei = {hei}, wid = {wid})",
                     bad=True,
                 )
 

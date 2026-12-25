@@ -2,10 +2,7 @@
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 # Based on http://blog.pythonisito.com/2008/08/lazy-descriptors.html
 
-from __future__ import (absolute_import, division, print_function)
-
-
-class lazy_property(object):  # pylint: disable=invalid-name,too-few-public-methods
+class lazy_property:  # pylint: disable=invalid-name,too-few-public-methods
     """A @property-like decorator with lazy evaluation
 
     >>> class Foo:

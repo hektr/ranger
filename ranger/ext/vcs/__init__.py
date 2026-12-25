@@ -3,7 +3,6 @@
 
 """VCS Extension"""
 
-from __future__ import (absolute_import, division, print_function)
 
 from .vcs import Vcs, VcsError, VcsThread
 

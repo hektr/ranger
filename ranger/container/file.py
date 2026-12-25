@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import re
 
@@ -12,7 +11,7 @@ N_FIRST_BYTES = 256
 if PY3:
     CONTROL_CHARACTERS = set(range(0, 9)) | set(range(14, 32))
 else:
-    CONTROL_CHARACTERS = set(chr(n) for n in set(range(0, 9)) | set(range(14, 32)))
+    CONTROL_CHARACTERS = {chr(n) for n in set(range(0, 9)) | set(range(14, 32))}
 
 # Don't even try to preview files which match this regular expression:
 PREVIEW_BLACKLIST = re.compile(r"""
@@ -59,7 +58,7 @@ class File(FileSystemObject):
             with open(self.path, 'rb') as fobj:
                 self._firstbytes = set(fobj.read(N_FIRST_BYTES))
         # IOError for Python2, OSError for Python3
-        except (IOError, OSError):
+        except OSError:
             return None
         return self._firstbytes
 

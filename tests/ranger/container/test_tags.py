@@ -1,6 +1,3 @@
-from __future__ import (absolute_import, division, print_function, unicode_literals)
-
-from io import open
 import os
 import pytest
 
@@ -8,7 +5,7 @@ from ranger.container.tags import Tags
 from ranger.core.shared import FileManagerAware
 
 
-class _StubFM(object):  # pylint: disable=too-few-public-methods
+class _StubFM:  # pylint: disable=too-few-public-methods
     """Minimal ``fm`` substitute for ``Tags`` -- only ``notify`` is exercised."""
 
     def notify(self, *args, **kwargs):

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # This file is part of ranger, the console file manager.
 # This configuration file is licensed under the same terms as ranger.
 # ===================================================================
@@ -91,12 +90,10 @@
 
 # pylint: disable=invalid-name,too-many-lines
 
-from __future__ import (absolute_import, division, print_function)
 
 from collections import deque
 import os
 import re
-from io import open
 
 from ranger import PY3
 from ranger.api.commands import Command
@@ -511,17 +508,17 @@ class setlocal_(set_):
         raise NotImplementedError
 
     def __init__(self, *args, **kwargs):
-        super(setlocal_, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         # We require quoting of paths with whitespace so we have to take care
         # not to match escaped quotes.
         self.path_re_dquoted = re.compile(
-            r'^set.+?\s+{arg}="(.*?[^\\])"'.format(arg=self._arg)
+            fr'^set.+?\s+{self._arg}="(.*?[^\\])"'
         )
         self.path_re_squoted = re.compile(
-            r"^set.+?\s+{arg}='(.*?[^\\])'".format(arg=self._arg)
+            fr"^set.+?\s+{self._arg}='(.*?[^\\])'"
         )
         self.path_re_unquoted = re.compile(
-            r'^{arg}=(.+?)$'.format(arg=self._arg)
+            fr'^{self._arg}=(.+?)$'
         )
 
     def _re_shift(self, match):
@@ -530,7 +527,7 @@ class setlocal_(set_):
         path = match.group(1)
         # Prepend something that behaves like "path=" in case path starts with
         # whitespace
-        for _ in "={0}".format(path).split():
+        for _ in f"={path}".split():
             self.shift()
         return os.path.expanduser(path)
 
@@ -569,7 +566,7 @@ class setinpath(setlocal_):
     _arg = "(?:path|pattern)"
 
     def _format_arg(self, arg):
-        return "{0}$".format(re.escape(arg))
+        return f"{re.escape(arg)}$"
 
 
 class setlocal(setinpath):
@@ -631,8 +628,8 @@ class default_linemode(Command):
         lmode = self.rest(1)
         if lmode not in FileSystemObject.linemode_dict:
             self.fm.notify(
-                "Invalid linemode: %s; should be %s" % (
-                    lmode, "/".join(FileSystemObject.linemode_dict)),
+                f"Invalid linemode: {lmode}; "
+                f"should be {'/'.join(FileSystemObject.linemode_dict)}",
                 bad=True,
             )
 
@@ -765,7 +762,7 @@ class delete(Command):
         confirm = self.fm.settings.confirm_on_delete
         if confirm != 'never' and (confirm != 'multiple' or many_files):
             self.fm.ui.console.ask(
-                "Confirm deletion of %s items: %s (y/N)" % (len(files), ', '.join(files)),
+                f"Confirm deletion of {len(files)} items: {', '.join(files)} (y/N)",
                 partial(self._question_callback, files),
                 ('n', 'N', 'y', 'Y'),
             )
@@ -831,7 +828,7 @@ class trash(Command):
 
         if confirm != 'never' and (confirm != 'multiple' or many_files):
             self.fm.ui.console.ask(
-                "Confirm deletion of %s items: %s (y/N)" % (len(files), ', '.join(file_names)),
+                f"Confirm deletion of {len(files)} items: {', '.join(file_names)} (y/N)",
                 partial(self._question_callback, files),
                 ('n', 'N', 'y', 'Y'),
             )
@@ -871,7 +868,7 @@ class jump_non(Command):
      -w    Wrap around if reaching end of filelist
     """
     def __init__(self, *args, **kwargs):
-        super(jump_non, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         flags, _ = self.parse_flags()
         self._flag_reverse = 'r' in flags
@@ -967,15 +964,15 @@ class load_copy_buffer(Command):
         from os.path import exists
         from ranger.container.file import File
         fname = self.fm.datapath(self.copy_buffer_filename)
-        unreadable = OSError if PY3 else IOError
         try:
-            with open(fname, "r", encoding="utf-8") as fobj:
-                self.fm.copy_buffer = set(
+            with open(fname, encoding="utf-8") as fobj:
+                self.fm.copy_buffer = {
                     File(g) for g in fobj.read().split("\n") if exists(g)
-                )
-        except unreadable:
+                }
+        except OSError:
             return self.fm.notify(
-                "Cannot open %s" % (fname or self.copy_buffer_filename), bad=True)
+                f"Cannot open {fname or self.copy_buffer_filename}", bad=True
+            )
 
         self.fm.ui.redraw_main_column()
         return None
@@ -989,15 +986,14 @@ class save_copy_buffer(Command):
     copy_buffer_filename = 'copy_buffer'
 
     def execute(self):
-        fname = None
         fname = self.fm.datapath(self.copy_buffer_filename)
-        unwritable = OSError if PY3 else IOError
         try:
             with open(fname, "w", encoding="utf-8") as fobj:
-                fobj.write("\n".join(fobj.path for fobj in self.fm.copy_buffer))
-        except unwritable:
-            return self.fm.notify("Cannot open %s" %
-                                  (fname or self.copy_buffer_filename), bad=True)
+                fobj.write("\n".join(item.path for item in self.fm.copy_buffer))
+        except OSError:
+            return self.fm.notify(
+                f"Cannot open {fname or self.copy_buffer_filename}", bad=True
+            )
         return None
 
 
@@ -1108,8 +1104,8 @@ class eval_(Command):
                 if result and not quiet:
                     p(result)
         except Exception as err:  # pylint: disable=broad-except
-            fm.notify("The error `%s` was caused by evaluating the "
-                      "following code: `%s`" % (err, code), bad=True)
+            fm.notify(f"The error `{err}` was caused by evaluating the "
+                      f"following code: `{code}`", bad=True)
 
 
 class rename(Command):
@@ -1157,7 +1153,7 @@ class rename_append(Command):
      -r    Remove everything before extensions
     """
     def __init__(self, *args, **kwargs):
-        super(rename_append, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         flags, _ = self.parse_flags()
         self._flag_ext_all = 'a' in flags
@@ -1239,7 +1235,7 @@ class bulkrename(Command):
     """
 
     def __init__(self, *args, **kwargs):
-        super(bulkrename, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.flags, _ = self.parse_flags()
         if not self.flags:
             self.flags = "w"
@@ -1261,7 +1257,7 @@ class bulkrename(Command):
                 listfile.write("\n".join(filenames))
         self.fm.execute_file([File(listpath)], app='editor')
         with open(
-            listpath, "r", encoding="utf-8", errors="surrogateescape"
+            listpath, encoding="utf-8", errors="surrogateescape"
         ) as listfile:
             new_filenames = listfile.read().split("\n")
         os.unlink(listpath)
@@ -1282,11 +1278,9 @@ class bulkrename(Command):
                     basepath, _ = os.path.split(new)
                     if (basepath and basepath not in new_dirs
                             and not os.path.isdir(basepath)):
-                        script_lines.append("mkdir -vp -- {dir}".format(
-                            dir=esc(basepath)))
+                        script_lines.append(f"mkdir -vp -- {esc(basepath)}")
                         new_dirs.append(basepath)
-                    script_lines.append("mv -vi -- {old} {new}".format(
-                        old=esc(old), new=esc(new)))
+                    script_lines.append(f"mv -vi -- {esc(old)} {esc(new)}")
             # Make sure not to forget the ending newline
             script_content = "\n".join(script_lines) + "\n"
             if PY3:
@@ -1338,7 +1332,7 @@ class relink(Command):
             return self.fm.notify('Syntax: relink <newpath>', bad=True)
 
         if not tfile.is_link:
-            return self.fm.notify('%s is not a symlink!' % tfile.relative_path, bad=True)
+            return self.fm.notify(f'{tfile.relative_path} is not a symlink!', bad=True)
 
         if new_path == os.readlink(tfile.path):
             return None
@@ -1459,7 +1453,7 @@ class cunmap(uncmap):
 
     def execute(self):
         self.fm.notify("cunmap is deprecated in favor of uncmap!")
-        super(cunmap, self).execute()
+        super().execute()
 
 
 class unpmap(unmap):
@@ -1480,7 +1474,7 @@ class punmap(unpmap):
 
     def execute(self):
         self.fm.notify("punmap is deprecated in favor of unpmap!")
-        super(punmap, self).execute()
+        super().execute()
 
 
 class untmap(unmap):
@@ -1501,7 +1495,7 @@ class tunmap(untmap):
 
     def execute(self):
         self.fm.notify("tunmap is deprecated in favor of untmap!")
-        super(tunmap, self).execute()
+        super().execute()
 
 
 class map_(Command):
@@ -1519,7 +1513,7 @@ class map_(Command):
 
     def execute(self):
         if not self.arg(1) or not self.arg(2):
-            self.fm.notify("Syntax: {0} <keysequence> <command>".format(self.get_name()), bad=True)
+            self.fm.notify(f"Syntax: {self.get_name()} <keysequence> <command>", bad=True)
             return
 
         self.fm.ui.keymaps.bind(self.context, self.arg(1), self.rest(2))
@@ -1594,7 +1588,7 @@ class scout(Command):
     INVERT = "v"
 
     def __init__(self, *args, **kwargs):
-        super(scout, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._regex = None
         self.flags, self.pattern = self.parse_flags()
 
@@ -1695,7 +1689,7 @@ class scout(Command):
 
         # Invert regular expression if necessary
         if self.INVERT in flags:
-            regex = "^(?:(?!%s).)*$" % regex
+            regex = f"^(?:(?!{regex}).)*$"
 
         # Compile Regular Expression
         # pylint: disable=no-member
@@ -1831,7 +1825,7 @@ class filter_stack(Command):
             return
         else:
             self.fm.notify(
-                "Unknown subcommand: {sub}".format(sub=subcommand),
+                f"Unknown subcommand: {subcommand}",
                 bad=True
             )
             return
@@ -1924,7 +1918,7 @@ class stage(Command):
             try:
                 self.fm.thisdir.vcs.action_add(filelist)
             except VcsError as ex:
-                self.fm.notify('Unable to stage files: {0}'.format(ex))
+                self.fm.notify(f'Unable to stage files: {ex}')
             self.fm.ui.vcsthread.process(self.fm.thisdir)
         else:
             self.fm.notify('Unable to stage files: Not in repository')
@@ -1945,7 +1939,7 @@ class unstage(Command):
             try:
                 self.fm.thisdir.vcs.action_reset(filelist)
             except VcsError as ex:
-                self.fm.notify('Unable to unstage files: {0}'.format(ex))
+                self.fm.notify(f'Unable to unstage files: {ex}')
             self.fm.ui.vcsthread.process(self.fm.thisdir)
         else:
             self.fm.notify('Unable to unstage files: Not in repository')
@@ -1982,7 +1976,7 @@ class prompt_metadata(Command):
             existing_value = metadata[key]
         else:
             existing_value = ""
-        text = "%s %s %s" % (self._command_name, key, existing_value)
+        text = f"{self._command_name} {key} {existing_value}"
         self.fm.open_console(text, position=len(text))
 
 
@@ -2029,7 +2023,7 @@ class linemode(default_linemode):
             mode = DEFAULT_LINEMODE
 
         if mode not in self.fm.thisfile.linemode_dict:
-            self.fm.notify("Unhandled linemode: `%s'" % mode, bad=True)
+            self.fm.notify(f"Unhandled linemode: `{mode}'", bad=True)
             return
 
         self.fm.thisdir.set_linemode_of_children(mode)

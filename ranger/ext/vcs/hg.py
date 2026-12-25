@@ -3,7 +3,6 @@
 
 """Mercurial module"""
 
-from __future__ import (absolute_import, division, print_function)
 
 from datetime import datetime
 import json
@@ -130,8 +129,8 @@ class Hg(Vcs):
             if rev == self.HEAD:
                 return None
             else:
-                raise VcsError('Revision {0:s} does not exist'.format(rev))
+                raise VcsError(f'Revision {rev:s} does not exist')
         elif len(log) == 1:
             return log[0]
         else:
-            raise VcsError('More than one instance of revision {0:s}'.format(rev))
+            raise VcsError(f'More than one instance of revision {rev:s}')

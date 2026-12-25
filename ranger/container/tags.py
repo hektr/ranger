@@ -3,10 +3,8 @@
 
 # TODO: add a __getitem__ method to get the tag of a file
 
-from __future__ import (absolute_import, division, print_function, unicode_literals)
 
 import string
-from io import open
 from os.path import exists, abspath, realpath, expanduser, sep
 
 from ranger.core.shared import FileManagerAware
@@ -76,10 +74,10 @@ class Tags(FileManagerAware):
     def sync(self):
         try:
             with open(
-                self._filename, "r", encoding="utf-8", errors="replace"
+                self._filename, encoding="utf-8", errors="replace"
             ) as fobj:
                 self.tags = self._parse(fobj)
-        except (OSError, IOError) as err:
+        except OSError as err:
             if exists(self._filename):
                 self.fm.notify(err, bad=True)
             else:
@@ -98,7 +96,7 @@ class Tags(FileManagerAware):
                 # COMPAT: keep the old format if the default tag is used
                 fobj.write(path + '\n')
             elif tag in ALLOWED_KEYS:
-                fobj.write('{0}:{1}\n'.format(tag, path))
+                fobj.write(f'{tag}:{path}\n')
 
     def _parse(self, fobj):
         result = {}

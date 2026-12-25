@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import absolute_import
 
 from abc import ABCMeta
 
@@ -10,5 +9,5 @@ from abc import ABCMeta
 try:
     from abc import ABC       # pylint: disable=ungrouped-imports,unused-import
 except ImportError:
-    class ABC(object):        # pylint: disable=too-few-public-methods
+    class ABC:        # pylint: disable=too-few-public-methods
         __metaclass__ = ABCMeta

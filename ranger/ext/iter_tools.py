@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 from collections import deque
 
@@ -20,8 +19,7 @@ def flatten(lst):
     """
     for elem in lst:
         if isinstance(elem, (tuple, list, set, deque)):
-            for subelem in flatten(elem):
-                yield subelem
+            yield from flatten(elem)
         else:
             yield elem
 

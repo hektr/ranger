@@ -64,7 +64,6 @@ True
 True
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 import weakref
 from types import MethodType
@@ -91,7 +90,7 @@ class Signal(dict):
         self.stopped = True
 
 
-class SignalHandler(object):  # pylint: disable=too-few-public-methods
+class SignalHandler:  # pylint: disable=too-few-public-methods
     """Signal Handlers contain information about a signal binding.
 
     They are returned by signal_bind() and have to be passed to signal_unbind()
@@ -109,7 +108,7 @@ class SignalHandler(object):  # pylint: disable=too-few-public-methods
         self.pass_signal = pass_signal
 
 
-class SignalDispatcher(object):
+class SignalDispatcher:
     """This abstract class handles the binding and emitting of signals."""
 
     def __init__(self):

@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import re
 from grp import getgrgid
@@ -93,12 +92,12 @@ class FileSystemObject(  # pylint: disable=too-many-instance-attributes,too-many
     vcsstatus = None
     vcsremotestatus = None
 
-    linemode_dict = dict(
-        (linemode.name, linemode()) for linemode in
+    linemode_dict = {
+        linemode.name: linemode() for linemode in
         [DefaultLinemode, TitleLinemode, PermissionsLinemode, FileInfoLinemode,
          MtimeLinemode, SizeMtimeLinemode, HumanReadableMtimeLinemode,
          SizeHumanReadableMtimeLinemode]
-    )
+    }
 
     def __init__(self, path, preload=None, path_is_abs=False, basename_is_rel_to=None):
         self.original_path = path
@@ -115,7 +114,7 @@ class FileSystemObject(  # pylint: disable=too-many-instance-attributes,too-many
         self.display_data = {}
 
     def __repr__(self):
-        return "<{0} {1}>".format(self.__class__.__name__, self.path)
+        return f"<{self.__class__.__name__} {self.path}>"
 
     @lazy_property
     def extension(self):
@@ -204,7 +203,7 @@ class FileSystemObject(  # pylint: disable=too-many-instance-attributes,too-many
 
     for attr in ('video', 'audio', 'image', 'media', 'document', 'container'):
         exec(  # pylint: disable=exec-used
-            "%s = lazy_property(lambda self: self.set_mimetype() or self.%s)" % (attr, attr))
+            f"{attr} = lazy_property(lambda self: self.set_mimetype() or self.{attr})")
 
     def __str__(self):
         """returns a string containing the absolute path"""

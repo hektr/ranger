@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 # Author: Wojciech Siewierski <wojciech.siewierski@onet.pl>, 2015
 
-from __future__ import (absolute_import, division, print_function)
 
 from abc import abstractproperty, abstractmethod
 from datetime import datetime
@@ -69,7 +67,7 @@ class TitleLinemode(LinemodeBase):
     def filetitle(self, fobj, metadata):
         name = metadata.title
         if metadata.year:
-            return "%s - %s" % (metadata.year, name)
+            return f"{metadata.year} - {name}"
         return name
 
     def infostring(self, fobj, metadata):
@@ -85,8 +83,7 @@ class PermissionsLinemode(LinemodeBase):
     name = "permissions"
 
     def filetitle(self, fobj, metadata):
-        return "%s %s %s %s" % (
-            fobj.get_permission_string(), fobj.user, fobj.group, fobj.relative_path)
+        return f"{fobj.get_permission_string()} {fobj.user} {fobj.group} {fobj.relative_path}"
 
     def infostring(self, fobj, metadata):
         return ""
@@ -138,8 +135,10 @@ class SizeMtimeLinemode(LinemodeBase):
                 sizestring = fobj.size
         else:
             sizestring = human_readable(fobj.size)
-        return "%s %s" % (sizestring,
-                          datetime.fromtimestamp(fobj.stat.st_mtime).strftime("%Y-%m-%d %H:%M"))
+        return (
+            f"{sizestring} "
+            f"{datetime.fromtimestamp(fobj.stat.st_mtime):%Y-%m-%d %H:%M}"
+        )
 
 
 class HumanReadableMtimeLinemode(LinemodeBase):
@@ -170,4 +169,4 @@ class SizeHumanReadableMtimeLinemode(LinemodeBase):
                 sizestring = fobj.size
         else:
             sizestring = human_readable(fobj.size)
-        return "%s %11s" % (sizestring, human_readable_time(fobj.stat.st_mtime))
+        return f"{sizestring} {human_readable_time(fobj.stat.st_mtime):>11}"

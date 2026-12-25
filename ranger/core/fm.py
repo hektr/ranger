@@ -3,7 +3,6 @@
 
 """The File Manager, putting the pieces together"""
 
-from __future__ import (absolute_import, division, print_function)
 
 import mimetypes
 import os.path
@@ -14,7 +13,6 @@ import socket
 import stat
 import sys
 from collections import deque
-from io import open
 from subprocess import Popen
 from time import time
 
@@ -36,7 +34,7 @@ from ranger.ext.signals import SignalDispatcher
 from ranger.gui.ui import UI
 
 
-class ProcessSet(object):
+class ProcessSet:
 
     def __init__(self):
         self.processes = set()
@@ -124,7 +122,7 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
     def initialize(self):  # pylint: disable=too-many-statements
         """If ui/bookmarks are None, they will be initialized here."""
 
-        self.tabs = dict((n + 1, Tab(path)) for n, path in enumerate(self.start_paths))
+        self.tabs = {n + 1: Tab(path) for n, path in enumerate(self.start_paths)}
         tab_list = self.get_tab_list()
         if tab_list:
             self.current_tab = tab_list[0]
@@ -260,26 +258,28 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
 
                     if command[0:5] == 'sxiv ' or command[0:6] == 'nsxiv ':
                         number = images.index(self.thisfile.relative_path) + 1
-                        new_command = command.replace("sxiv ", "sxiv -n %d " % number, 1)
+                        new_command = command.replace("sxiv ", f"sxiv -n {number} ", 1)
 
                     if command[0:4] == 'feh ':
                         new_command = command.replace(
                             "feh ",
-                            "feh --start-at %s " % shell_quote(self.thisfile.relative_path),
+                            f"feh --start-at {shell_quote(self.thisfile.relative_path)} ",
                             1,
                         )
 
                     if command[0:4] == 'imv ':
                         number = images.index(self.thisfile.relative_path) + 1
-                        new_command = command.replace("imv ", "imv -n %d " % number, 1)
+                        new_command = command.replace("imv ", f"imv -n {number} ", 1)
 
                     if command[0:5] == 'pqiv ':
                         number = images.index(self.thisfile.relative_path)
                         new_command = command.replace(
-                            "pqiv ", "pqiv --action \"goto_file_byindex(%d)\" " % number, 1)
+                            "pqiv ",
+                            f'pqiv --action "goto_file_byindex({number})" ', 1
+                        )
 
                     if new_command:
-                        command = "set -- %s; %s" % (escaped_filenames, new_command)
+                        command = f"set -- {escaped_filenames}; {new_command}"
             return old_preprocessing_hook(command)
 
         self.rifle.hook_command_preprocessing = sxiv_workaround_hook
@@ -319,8 +319,7 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
         The log is returned as a generator over its entries' lines
         """
         for entry in logutils.QUEUE:
-            for line in entry.splitlines():
-                yield line
+            yield from entry.splitlines()
 
     def _get_thisfile(self):
         return self.thistab.thisfile
@@ -355,9 +354,9 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
 
         def copy(src, dest):
             if os.path.exists(self.confpath(dest)):
-                sys.stderr.write("already exists: %s\n" % self.confpath(dest))
+                sys.stderr.write(f"already exists: {self.confpath(dest)}\n")
             else:
-                sys.stderr.write("creating: %s\n" % self.confpath(dest))
+                sys.stderr.write(f"creating: {self.confpath(dest)}\n")
                 try:
                     os.makedirs(ranger.args.confdir)
                 except OSError as err:
@@ -370,7 +369,7 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
                 try:
                     shutil.copy(self.relpath(src), self.confpath(dest))
                 except OSError as ex:
-                    sys.stderr.write("  ERROR: %s\n" % str(ex))
+                    sys.stderr.write(f"  ERROR: {str(ex)}\n")
         if which in ('rifle', 'all'):
             copy('config/rifle.conf', 'rifle.conf')
         if which in ('commands', 'all'):
@@ -397,7 +396,7 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
                                  "long run,\n"
                                  "  like setting values for all new settings in the future.\n")
         else:
-            sys.stderr.write("Unknown config file `%s'\n" % which)
+            sys.stderr.write(f"Unknown config file `{which}'\n")
 
     def confpath(self, *paths):
         """returns path to ranger's configuration directory"""
@@ -464,8 +463,7 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
                 # Abort the operation with an error message if there are entries
                 # that weren't found.
                 names = ', '.join(basenames)
-                self.fm.notify('Error: No such file or directory: {0}'.format(
-                    names), bad=True)
+                self.fm.notify(f'Error: No such file or directory: {names}', bad=True)
                 return None
         return result
 

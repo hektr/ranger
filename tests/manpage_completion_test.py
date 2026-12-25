@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-from __future__ import (absolute_import, division, print_function)
 
 import os.path
 import re
@@ -27,7 +26,7 @@ def get_path_of_man_page():
 def read_manpage():
     path = get_path_of_man_page()
     # pylint: disable=unspecified-encoding
-    with open(path, 'r') as man_page:
+    with open(path) as man_page:
         return man_page.read()
 
 
@@ -52,7 +51,7 @@ def find_undocumented_settings():
     for setting in ALLOWED_SETTINGS:
         matcher = re.compile(matcher_pattern.format(setting=setting), re.M)
         report(matcher.search(setting_section),
-               ('Setting %s is not documented in the man page!' % setting))
+               (f'Setting {setting} is not documented in the man page!'))
 
 
 if __name__ == '__main__':

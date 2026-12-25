@@ -7,7 +7,6 @@
 # Example:
 #   $ echo tab_new ~/images > /tmp/ranger-ipc.1234
 
-from __future__ import (absolute_import, division, print_function)
 
 import ranger.api
 
@@ -33,7 +32,7 @@ def hook_init(fm):
                 # The IPC encoding depends on the system locale so we can't
                 # guess here.
                 # pylint: disable=unspecified-encoding
-                with open(filepath, 'r') as fifo:
+                with open(filepath) as fifo:
                     line = fifo.read()
                     fm.execute_console(line.strip())
         thread.start_new_thread(ipc_reader, (ipc_fifo,))
@@ -42,11 +41,11 @@ def hook_init(fm):
         def ipc_cleanup(filepath):
             try:
                 os.unlink(filepath)
-            except IOError:
+            except OSError:
                 pass
         import atexit
         atexit.register(ipc_cleanup, ipc_fifo)
-    except IOError:
+    except OSError:
         # IPC support disabled
         pass
     finally:

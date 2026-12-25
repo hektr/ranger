@@ -1,13 +1,12 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 from ranger import PY3
 from ranger.ext.widestring import WideString, utf_char_width
 
 
-class Bar(object):
+class Bar:
     left = None
     right = None
     gap = None
@@ -114,7 +113,7 @@ class BarSide(list):
         return n
 
 
-class ColoredString(object):
+class ColoredString:
 
     def __init__(self, string, *lst):
         self.string = WideString(string)

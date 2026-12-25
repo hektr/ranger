@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import sys
 import copy
@@ -69,8 +68,8 @@ special_keys_init()
 
 special_keys.update(very_special_keys)
 del very_special_keys
-reversed_special_keys = dict(  # pylint: disable=invalid-name
-    (v, k) for k, v in special_keys.items())
+reversed_special_keys = {  # pylint: disable=invalid-name
+    v: k for k, v in special_keys.items()}
 
 
 def parse_keybinding(obj):  # pylint: disable=too-many-branches
@@ -91,8 +90,7 @@ def parse_keybinding(obj):  # pylint: disable=too-many-branches
     """
     assert isinstance(obj, (tuple, int, str))
     if isinstance(obj, tuple):
-        for char in obj:
-            yield char
+        yield from obj
     elif isinstance(obj, int):
         yield obj
     elif isinstance(obj, str):  # pylint: disable=too-many-nested-blocks
@@ -105,8 +103,7 @@ def parse_keybinding(obj):  # pylint: disable=too-many-branches
                     string = ''.join(bracket_content).lower()
                     try:
                         keys = special_keys[string]
-                        for key in keys:
-                            yield key
+                        yield from keys
                     except KeyError:
                         if string.isdigit():
                             yield int(string)
@@ -140,8 +137,8 @@ def key_to_string(key):
     if key in range(33, 127):
         return chr(key)
     if key in reversed_special_keys:
-        return "<%s>" % reversed_special_keys[key]
-    return "<%s>" % str(key)
+        return f"<{reversed_special_keys[key]}>"
+    return f"<{str(key)}>"
 
 
 def _unbind_traverse(pointer, keys, pos=0):
@@ -207,8 +204,8 @@ class KeyMaps(dict):
             try:
                 pointer = pointer[key]
             except KeyError:
-                raise KeyError("Tried to copy the keybinding `%s',"
-                               " but it was not found." % source)
+                raise KeyError(f"Tried to copy the keybinding `{source}',"
+                               " but it was not found.")
         self.bind(context, target, copy.deepcopy(pointer))
 
     def unbind(self, context, keys):
@@ -218,7 +215,7 @@ class KeyMaps(dict):
         _unbind_traverse(pointer, keys)
 
 
-class KeyBuffer(object):  # pylint: disable=too-many-instance-attributes
+class KeyBuffer:  # pylint: disable=too-many-instance-attributes
     any_key = ANYKEY
     passive_key = PASSIVE_ACTION
     quantifier_key = QUANT_KEY

@@ -1,13 +1,11 @@
-from __future__ import absolute_import
-
 from ranger.gui import ui
 
 
-class Settings(object):  # pylint: disable=too-few-public-methods
+class Settings:  # pylint: disable=too-few-public-methods
     update_tmux_title = True
 
 
-class FileManager(object):  # pylint: disable=too-few-public-methods
+class FileManager:  # pylint: disable=too-few-public-methods
     def __init__(self):
         self.notifications = []
 

@@ -1,5 +1,4 @@
 #!/usr/bin/python -O
-# This file is part of ranger, the console file manager.  (coding: utf-8)
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
 # =====================
@@ -23,7 +22,6 @@ rm -f -- "$temp_file"
 return "$return_value"
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 import sys
 

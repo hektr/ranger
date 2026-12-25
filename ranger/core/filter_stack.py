@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 # Author: Wojciech Siewierski <wojciech.siewierski@onet.pl>, 2018
 
-from __future__ import (absolute_import, division, print_function)
 
 import re
 # pylint: disable=invalid-name
@@ -20,7 +18,7 @@ from ranger.ext.hash import hash_chunks
 # pylint: disable=too-few-public-methods
 
 
-class InodeFilterConstants(object):
+class InodeFilterConstants:
     DIRS = "d"
     FILES = "f"
     LINKS = "l"
@@ -41,7 +39,7 @@ def accept_file(fobj, filters):
     return True
 
 
-class BaseFilter(object):
+class BaseFilter:
     def decompose(self):
         return [self]
 
@@ -73,7 +71,7 @@ class NameFilter(BaseFilter):
         return self.regex.search(fobj.relative_path)
 
     def __str__(self):
-        return "<Filter: name =~ /{pat}/>".format(pat=self.regex.pattern)
+        return f"<Filter: name =~ /{self.regex.pattern}/>"
 
 
 @stack_filter("mime")
@@ -88,7 +86,7 @@ class MimeFilter(BaseFilter, FileManagerAware):
         return self.regex.search(mimetype)
 
     def __str__(self):
-        return "<Filter: mimetype =~ /{pat}/>".format(pat=self.regex.pattern)
+        return f"<Filter: mimetype =~ /{self.regex.pattern}/>"
 
 
 @stack_filter("hash")
@@ -114,7 +112,7 @@ class HashFilter(BaseFilter, FileManagerAware):
         return True
 
     def __str__(self):
-        return "<Filter: hash {fp}>".format(fp=self.filepath)
+        return f"<Filter: hash {self.filepath}>"
 
 
 def group_by_hash(fsobjects):
@@ -209,7 +207,7 @@ class TypeFilter(BaseFilter):
         return self.type_to_function[self.filetype](fobj)
 
     def __str__(self):
-        return "<Filter: type == '{ft}'>".format(ft=self.filetype)
+        return f"<Filter: type == '{self.filetype}'>"
 
 
 @filter_combinator("or")
@@ -233,8 +231,7 @@ class OrFilter(BaseFilter):
         )
 
     def __str__(self):
-        return "<Filter: {comp}>".format(
-            comp=" or ".join(map(str, self.subfilters)))
+        return f"<Filter: {' or '.join(map(str, self.subfilters))}>"
 
     def decompose(self):
         return self.subfilters
@@ -254,8 +251,7 @@ class AndFilter(BaseFilter):
         return accept_file(fobj, self.subfilters)
 
     def __str__(self):
-        return "<Filter: {comp}>".format(
-            comp=" and ".join(map(str, self.subfilters)))
+        return f"<Filter: {' and '.join(map(str, self.subfilters))}>"
 
     def decompose(self):
         return self.subfilters
@@ -271,7 +267,7 @@ class NotFilter(BaseFilter):
         return not self.subfilter(fobj)
 
     def __str__(self):
-        return "<Filter: not {exp}>".format(exp=str(self.subfilter))
+        return f"<Filter: not {str(self.subfilter)}>"
 
     def decompose(self):
         return [self.subfilter]

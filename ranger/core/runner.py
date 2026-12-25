@@ -22,12 +22,10 @@ t: run application in a new terminal window
 (An uppercase key negates the respective lower case flag)
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 import logging
 import os
 import sys
-from io import open
 from subprocess import PIPE, STDOUT
 
 from ranger.ext.get_executables import get_executables, get_term
@@ -53,7 +51,7 @@ def press_enter():
     waitfnc()
 
 
-class Context(object):  # pylint: disable=too-many-instance-attributes
+class Context:  # pylint: disable=too-many-instance-attributes
     """A context object contains data on how to run a process.
 
     The attributes are:
@@ -103,8 +101,7 @@ class Context(object):  # pylint: disable=too-many-instance-attributes
 
     def __iter__(self):
         """Iterate over file paths"""
-        for item in self.filepaths:
-            yield item
+        yield from self.filepaths
 
     def squash_flags(self):
         """Remove duplicates and lowercase counterparts of uppercase flags"""
@@ -114,7 +111,7 @@ class Context(object):  # pylint: disable=too-many-instance-attributes
                 self.flags = ''.join(c for c in self.flags if c not in bad)
 
 
-class Runner(object):  # pylint: disable=too-few-public-methods
+class Runner:  # pylint: disable=too-few-public-methods
 
     def __init__(self, ui=None, logfunc=None, fm=None, zombies=None):
         self.ui = ui
@@ -214,7 +211,7 @@ class Runner(object):  # pylint: disable=too-few-public-methods
             # Using a with-statement for these is inconvenient.
             # pylint: disable=consider-using-with
             devnull_writable = open(os.devnull, 'w', encoding="utf-8")
-            devnull_readable = open(os.devnull, 'r', encoding="utf-8")
+            devnull_readable = open(os.devnull, encoding="utf-8")
             for key in ('stdout', 'stderr'):
                 popen_kws[key] = devnull_writable
             toggle_ui = False
@@ -272,7 +269,7 @@ class Runner(object):  # pylint: disable=too-few-public-methods
                     process = self.zombies.spawn(toggle_ui=toggle_ui, **popen_kws)
             except OSError as ex:
                 error = ex
-                self._log("Failed to run: %s\n%s" % (str(action), str(ex)))
+                self._log(f"Failed to run: {str(action)}\n{str(ex)}")
             else:
                 if context.wait:
                     process.wait()

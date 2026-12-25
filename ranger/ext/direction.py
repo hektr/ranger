@@ -18,7 +18,6 @@ has been defined.
 False
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 import math
 
@@ -82,10 +81,10 @@ class Direction(dict):
         return (right > 0) - (right < 0)
 
     def vertical(self):
-        return set(self) & set(['up', 'down'])
+        return set(self) & {'up', 'down'}
 
     def horizontal(self):
-        return set(self) & set(['left', 'right'])
+        return set(self) & {'left', 'right'}
 
     def pages(self):
         return 'pages' in self and self['pages']

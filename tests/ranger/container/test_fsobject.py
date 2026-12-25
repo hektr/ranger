@@ -1,11 +1,9 @@
-from __future__ import (absolute_import, division, print_function)
-
 import operator
 
 from ranger.container.fsobject import FileSystemObject
 
 
-class MockFM(object):  # pylint: disable=too-few-public-methods
+class MockFM:  # pylint: disable=too-few-public-methods
     """Used to fulfill the dependency by FileSystemObject."""
 
     default_linemodes = []

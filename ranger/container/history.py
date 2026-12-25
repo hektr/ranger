@@ -3,14 +3,11 @@
 
 # TODO: rewrite to use deque instead of list
 
-from __future__ import (absolute_import, division, print_function)
-
-
 class HistoryEmptyException(Exception):
     pass
 
 
-class History(object):
+class History:
 
     def __init__(self, maxlen=None, unique=True):
         if isinstance(maxlen, History):

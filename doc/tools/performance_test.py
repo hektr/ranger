@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-from __future__ import (absolute_import, division, print_function)
 
 import sys
 import time
@@ -35,7 +34,7 @@ def main():
     finally:
         fm.destroy()
     time2 = time.time()
-    print("%dms" % ((time2 - time1) * 1000))
+    print(f"{int((time2 - time1) * 1000)}ms")
 
 
 if __name__ == '__main__':

@@ -1,14 +1,12 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import errno
 import os.path
 import os
 import select
 from collections import deque
-from io import open
 from subprocess import Popen, PIPE
 from time import time, sleep
 import signal
@@ -26,7 +24,7 @@ from ranger.ext.safe_path import get_safe_path
 from ranger.ext.signals import SignalDispatcher
 
 
-class Loadable(object):
+class Loadable:
     paused = False
     progressbar_supported = False
 
@@ -183,7 +181,6 @@ class CommandLoader(  # pylint: disable=too-many-instance-attributes
         popenArgs=None,
     ):
         SignalDispatcher.__init__(self)
-        Loadable.__init__(self, self.generate(), descr)
         self.args = args
         self.silent = silent
         self.read = read
@@ -191,6 +188,7 @@ class CommandLoader(  # pylint: disable=too-many-instance-attributes
         self.input = input
         self.kill_on_pause = kill_on_pause
         self.popenArgs = popenArgs  # pylint: disable=invalid-name
+        Loadable.__init__(self, self.generate(), descr)
 
     def generate(self):
         # pylint: disable=too-many-branches,too-many-statements
@@ -200,7 +198,7 @@ class CommandLoader(  # pylint: disable=too-many-instance-attributes
         popenargs = {} if self.popenArgs is None else self.popenArgs
         popenargs['stdout'] = popenargs['stderr'] = PIPE
         popenargs['stdin'] = (
-            PIPE if self.input else open(os.devnull, 'r', encoding="utf-8")
+            PIPE if self.input else open(os.devnull, encoding="utf-8")
         )
         self.process = process = Popen(self.args, **popenargs)
         fd_out, fd_err = process.stdout.fileno(), process.stderr.fileno()
@@ -213,7 +211,7 @@ class CommandLoader(  # pylint: disable=too-many-instance-attributes
                 stdin = process.stdin
             try:
                 stdin.write(self.input)
-            except IOError as ex:
+            except OSError as ex:
                 if ex.errno not in (errno.EPIPE, errno.EINVAL):
                     raise
             stdin.close()
@@ -256,7 +254,7 @@ class CommandLoader(  # pylint: disable=too-many-instance-attributes
                                     read_stdout = read
                                 else:
                                     read_stdout += read
-                except select.error:
+                except OSError:
                     sleep(0.03)
             if not self.silent:
                 for line in process.stderr:
@@ -465,8 +463,7 @@ class Loader(FileManagerAware):
                 break
             except Exception as ex:  # pylint: disable=broad-except
                 self.fm.notify(
-                    'Loader work process failed: {0} (Percent: {1})'.format(
-                        item.description, item.percent),
+                    f'Loader work process failed: {item.description} (Percent: {item.percent})',
                     bad=True,
                     exception=ex,
                 )

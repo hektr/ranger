@@ -3,7 +3,6 @@
 
 # pylint: disable=too-many-lines,attribute-defined-outside-init
 
-from __future__ import (absolute_import, division, print_function)
 
 import codecs
 import os
@@ -14,7 +13,6 @@ import string
 import tempfile
 from hashlib import sha512
 from inspect import cleandoc
-from io import open
 from logging import getLogger
 from os import link, symlink, listdir, stat
 from os.path import join, isdir, realpath, exists
@@ -103,7 +101,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
 
     def set_option_from_string(self, option_name, value, localpath=None, tags=None):
         if option_name not in ALLOWED_SETTINGS:
-            raise ValueError("The option named `%s' does not exist" % option_name)
+            raise ValueError(f"The option named `{option_name}' does not exist")
         if not isinstance(value, str):
             raise ValueError("The value for an option needs to be a string.")
 
@@ -134,7 +132,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
             return value
         if list in types:
             return value.split(',')
-        raise ValueError("Invalid value `%s' for option `%s'!" % (value, name))
+        raise ValueError(f"Invalid value `{value}' for option `{name}'!")
 
     def toggle_visual_mode(self, reverse=False, narg=None):
         """:toggle_visual_mode
@@ -179,7 +177,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
 
         text = str(obj)
 
-        text_log = 'Notification: {0}'.format(text)
+        text_log = f'Notification: {text}'
         if bad:
             LOG.error(text_log)
         else:
@@ -237,20 +235,20 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
         command_name = string.lstrip().split()[0]
         cmd_class = self.commands.get_command(command_name)
         if cmd_class is None:
-            self.notify("Command not found: `%s'" % command_name, bad=True)
+            self.notify(f"Command not found: `{command_name}'", bad=True)
             return None
         cmd = cmd_class(string, quantifier=quantifier)
 
         if cmd.resolve_macros and _MacroTemplate.delimiter in cmd.line:
             def any_macro(i, char):
-                return ('any{0:d}'.format(i), key_to_string(char))
+                return (f'any{i:d}', key_to_string(char))
 
             def anypath_macro(i, char):
                 try:
                     val = self.fm.bookmarks[key_to_string(char)]
                 except KeyError:
                     val = MACRO_FAIL
-                return ('any_path{0:d}'.format(i), val)
+                return (f'any_path{i:d}', val)
 
             macros = dict(f(i, char) for f in (any_macro, anypath_macro)
                           for i, char in enumerate(wildcards if wildcards
@@ -293,7 +291,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
                     macros[key] = " ".join(value)
         result = _MacroTemplate(string).safe_substitute(macros)
         if MACRO_FAIL in result:
-            raise ValueError("Could not apply macros to `%s'" % string)
+            raise ValueError(f"Could not apply macros to `{string}'")
         return result
 
     def get_macros(self):
@@ -374,7 +372,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
         filename = os.path.expanduser(filename)
         LOG.debug("Sourcing config file '%s'", filename)
         # pylint: disable=unspecified-encoding
-        with open(filename, 'r', encoding="utf-8") as fobj:
+        with open(filename, encoding="utf-8") as fobj:
             for line in fobj:
                 line = line.strip(" \r\n")
                 if line.startswith("#") or not line.strip():
@@ -386,7 +384,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
                 except Exception as ex:  # pylint: disable=broad-except
                     if ranger.args.debug:
                         raise
-                    self.notify('Error in line `%s\':\n  %s' % (line, str(ex)), bad=True)
+                    self.notify(f'Error in line `{line}\':\n  {str(ex)}', bad=True)
 
     def execute_file(self, files, **kw):  # pylint: disable=too-many-branches
         """Uses the "rifle" module to open/execute a file
@@ -954,8 +952,8 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
         programs = list(self.rifle.list_commands(
             [target.path], None, skip_ask=True))
         if programs:
-            num_digits = max((len(str(program[0])) for program in programs))
-            program_info = ['%s | %s' % (str(program[0]).rjust(num_digits), program[1])
+            num_digits = max(len(str(program[0])) for program in programs)
+            program_info = [f'{str(program[0]).rjust(num_digits)} | {program[1]}'
                             for program in programs]
             self.ui.browser.draw_info = program_info
 
@@ -1048,10 +1046,10 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
     def sha512_encode(path, inode=None):
         if inode is None:
             inode = stat(path).st_ino
-        inode_path = "{0}{1}".format(str(inode), path)
+        inode_path = f"{str(inode)}{path}"
         if PY3:
             inode_path = inode_path.encode('utf-8', 'backslashreplace')
-        return '{0}.jpg'.format(sha512(inode_path).hexdigest())
+        return f'{sha512(inode_path).hexdigest()}.jpg'
 
     def get_preview(self, fobj, width, height):
         # pylint: disable=too-many-return-statements,too-many-statements
@@ -1064,7 +1062,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
         if not self.settings.preview_script or not self.settings.use_preview_script:
             if PY3:
                 try:
-                    return open(path, 'r', errors='ignore', encoding='utf-8')
+                    return open(path, errors='ignore', encoding='utf-8')
                 except OSError:
                     return None
             else:
@@ -1074,7 +1072,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
                     # local scope.
                     # pylint: disable=consider-using-with,deprecated-method
                     return codecs.open(path, 'r', errors='ignore')
-                except IOError:
+                except OSError:
                     return None
 
         # self.previews is a 2 dimensional dict:
@@ -1108,13 +1106,15 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
         try:
             stat_ = os.stat(self.settings.preview_script)
         except OSError:
-            self.fm.notify("Preview script `{0}` doesn't exist!".format(
-                self.settings.preview_script), bad=True)
+            self.fm.notify(
+                f"Preview script `{self.settings.preview_script}` doesn't exist!", bad=True
+            )
             return None
 
         if not stat_.st_mode & S_IEXEC:
-            self.fm.notify("Preview script `{0}` is not executable!".format(
-                self.settings.preview_script), bad=True)
+            self.fm.notify(
+                f"Preview script `{self.settings.preview_script}` is not executable!", bad=True
+            )
             return None
 
         data['loading'] = True
@@ -1199,7 +1199,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
                   cacheimg, str(self.settings.preview_images)],
             read=True,
             silent=True,
-            descr="Getting preview of %s" % path,
+            descr=f"Getting preview of {path}",
         )
         loadable.signal_bind('after', on_after)
         loadable.signal_bind('destroy', on_destroy)
@@ -1297,7 +1297,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
 
     def _do_tabs_renumber(self, emit=True):
         tab_indices = sorted(self.fm.tabs.keys())
-        new_tabs = dict((name, self.fm.tabs[tab]) for name, tab in enumerate(tab_indices, 1))
+        new_tabs = {name: self.fm.tabs[tab] for name, tab in enumerate(tab_indices, 1)}
         if new_tabs.keys() != tab_indices:
             current_tab_index_renumbered = tab_indices.index(self.fm.current_tab) + 1
             self.tabs = new_tabs
@@ -1464,7 +1464,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
     def get_tab_list(self):
         assert self.tabs, "There must be at least 1 tab at all times"
 
-        class NaturalOrder(object):  # pylint: disable=too-few-public-methods
+        class NaturalOrder:  # pylint: disable=too-few-public-methods
             def __init__(self, obj):
                 self.obj = obj
 
@@ -1500,10 +1500,10 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
                 if isinstance(value, dict):
                     recurse(keys, value)
                 else:
-                    write("%12s %s\n" % (construct_keybinding(keys), value))
+                    write(f"{construct_keybinding(keys):>12} {value}\n")
 
         for context in contexts:
-            write("Keybindings in `%s'\n" % context)
+            write(f"Keybindings in `{context}'\n")
             if context in self.fm.ui.keymaps:
                 recurse([], self.fm.ui.keymaps[context])
             else:
@@ -1535,7 +1535,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
         if undocumented:
             write("Undocumented commands:\n\n")
             for cmd in undocumented:
-                write("    :%s\n" % cmd.get_name())
+                write(f"    :{cmd.get_name()}\n")
 
         temporary_file.flush()
         self._run_pager(temporary_file.name)
@@ -1549,7 +1549,7 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
             temporary_file.write(string.encode('utf-8'))
 
         for setting in sorted(ALLOWED_SETTINGS):
-            write("%30s = %s\n" % (setting, getattr(self.settings, setting)))
+            write(f"{setting:>30} = {getattr(self.settings, setting)}\n")
 
         temporary_file.flush()
         self._run_pager(temporary_file.name)
@@ -1681,14 +1681,14 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
         # COMPAT: old command.py use fm.delete() without arguments
         if files is None:
             files = (fobj.path for fobj in self.thistab.get_selection())
-        self.notify("Deleting {fls}!".format(fls=", ".join(files)))
+        self.notify(f"Deleting {', '.join(files)}!")
         files = [os.path.abspath(path) for path in files]
         for path in files:
             # Untag the deleted files.
             for tag in self.fm.tags.tags:
                 if str(tag).startswith(path):
                     self.fm.tags.remove(tag)
-        self.copy_buffer = set(fobj for fobj in self.copy_buffer if fobj.path not in files)
+        self.copy_buffer = {fobj for fobj in self.copy_buffer if fobj.path not in files}
         for path in files:
             if isdir(path) and not os.path.islink(path):
                 try:

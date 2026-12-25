@@ -1,12 +1,10 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import string
 import re
 import os
-from io import open
 
 from ranger import PY3
 from ranger.container import fsobject
@@ -95,9 +93,9 @@ class Bookmarks(FileManagerAware):
             if self._validate(value):
                 return value
             else:
-                raise KeyError("Cannot open bookmark: `%s'!" % key)
+                raise KeyError(f"Cannot open bookmark: `{key}'!")
         else:
-            raise KeyError("Nonexistent Bookmark: `%s'!" % key)
+            raise KeyError(f"Nonexistent Bookmark: `{key}'!")
 
     def __setitem__(self, key, value):
         """Bookmark <value> to the key <key>.
@@ -142,29 +140,18 @@ class Bookmarks(FileManagerAware):
 
         for key in set(self.dct) | set(real_dict):
             # set some variables
-            if key in self.dct:
-                current = self.dct[key]
-            else:
-                current = None
-
-            if key in self.original_dict:
-                original = self.original_dict[key]
-            else:
-                original = None
-
-            if key in real_dict:
-                real = real_dict[key]
-            else:
-                real = None
+            current = self.dct.get(key)
+            original = self.original_dict.get(key)
+            real = real_dict.get(key)
 
             # determine if there have been changes
             if current == original and current != real:
-                continue   # another ranger instance has changed the bookmark
+                continue  # another ranger instance has changed the bookmark
 
             if key not in self.dct:
-                del real_dict[key]   # the user has deleted it
+                del real_dict[key]  # the user has deleted it
             else:
-                real_dict[key] = current   # the user has changed it
+                real_dict[key] = current  # the user has changed it
 
         self._set_dict(real_dict, original=real_dict_copy)
 
@@ -185,12 +172,12 @@ class Bookmarks(FileManagerAware):
                             and key not in self.nonpersistent_bookmarks:
                         if isinstance(value, fsobject.FileSystemObject):
                             value = value.original_path
-                        key_value = "{0}:{1}\n".format(key, value)
+                        key_value = f"{key}:{value}\n"
                         if not PY3 and isinstance(key_value, str):
                             key_value = key_value.decode("utf-8")
                         fobj.write(key_value)
         except OSError as ex:
-            self.fm.notify('Bookmarks error: {0}'.format(str(ex)), bad=True)
+            self.fm.notify(f'Bookmarks error: {str(ex)}', bad=True)
             return
 
         try:
@@ -205,7 +192,7 @@ class Bookmarks(FileManagerAware):
                 os.rename(path_new, self.path)
 
         except OSError as ex:
-            self.fm.notify('Bookmarks error: {0}'.format(str(ex)), bad=True)
+            self.fm.notify(f'Bookmarks error: {str(ex)}', bad=True)
             return
 
         self._update_mtime()
@@ -229,11 +216,11 @@ class Bookmarks(FileManagerAware):
                 with open(self.path, 'w', encoding="utf-8") as fobj:
                     pass
             except OSError as ex:
-                self.fm.notify('Bookmarks error: {0}'.format(str(ex)), bad=True)
+                self.fm.notify(f'Bookmarks error: {str(ex)}', bad=True)
                 return None
 
         try:
-            with open(self.path, 'r', encoding="utf-8") as fobj:
+            with open(self.path, encoding="utf-8") as fobj:
                 dct = {}
                 for line in fobj:
                     if self.load_pattern.match(line):
@@ -241,7 +228,7 @@ class Bookmarks(FileManagerAware):
                         if key in ALLOWED_KEYS:
                             dct[key] = self.bookmarktype(value)
         except OSError as ex:
-            self.fm.notify('Bookmarks error: {0}'.format(str(ex)), bad=True)
+            self.fm.notify(f'Bookmarks error: {str(ex)}', bad=True)
             return None
 
         return dct

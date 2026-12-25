@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import locale
 import os.path
@@ -383,13 +382,13 @@ class Directory(  # pylint: disable=too-many-instance-attributes,too-many-public
                         if self.fm.settings.autoupdate_cumulative_size:
                             self.look_up_cumulative_size()
                         else:
-                            self.infostring = ' %s' % human_readable(
-                                self.size, separator='? ')
+                            self.infostring = f" {human_readable(self.size, separator='? ')}"
+
                     else:
-                        self.infostring = ' %s' % human_readable(self.size)
+                        self.infostring = f' {human_readable(self.size)}'
                 else:
                     self.size = len(filelist)
-                    self.infostring = ' %d' % self.size
+                    self.infostring = f' {self.size}'
                 if self.is_link:
                     self.infostring = '->' + self.infostring
 
@@ -600,7 +599,7 @@ class Directory(  # pylint: disable=too-many-instance-attributes,too-many-public
             if size is None:
                 self.infostring = ''
             else:
-                self.infostring = ' %d' % size
+                self.infostring = f' {size}'
             self.accessible = True
             self.runnable = True
             return size

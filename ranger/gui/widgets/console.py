@@ -3,13 +3,11 @@
 
 """The Console widget implements a vim-like console"""
 
-from __future__ import (absolute_import, division, print_function)
 
 import curses
 import os
 import re
 from collections import deque
-from io import open
 
 from ranger import PY3
 from ranger.gui.widgets import Widget
@@ -45,7 +43,7 @@ class Console(Widget):  # pylint: disable=too-many-instance-attributes,too-many-
             self.historypath = self.fm.datapath('history')
             if os.path.exists(self.historypath):
                 try:
-                    with open(self.historypath, "r", encoding="utf-8") as fobj:
+                    with open(self.historypath, encoding="utf-8") as fobj:
                         try:
                             for line in fobj:
                                 self.history.add(line[:-1])
@@ -55,7 +53,7 @@ class Console(Widget):  # pylint: disable=too-many-instance-attributes,too-many-
                                 bad=True,
                                 exception=ex,
                             )
-                except (OSError, IOError) as ex:
+                except OSError as ex:
                     self.fm.notify(
                         "Failed to read history file", bad=True, exception=ex
                     )
@@ -86,7 +84,7 @@ class Console(Widget):  # pylint: disable=too-many-instance-attributes,too-many-
                             fobj.write(entry + '\n')
                         except UnicodeEncodeError:
                             pass
-            except (OSError, IOError) as ex:
+            except OSError as ex:
                 self.fm.notify(
                     "Failed to write history file", bad=True, exception=ex
                 )
@@ -541,7 +539,7 @@ class Console(Widget):  # pylint: disable=too-many-instance-attributes,too-many-
             return None
         except KeyError:
             if not quiet:
-                self.fm.notify("Command not found: `%s'" % self.line.split()[0], bad=True)
+                self.fm.notify(f"Command not found: `{self.line.split()[0]}'", bad=True)
             return None
         return command_class(self.line)
 

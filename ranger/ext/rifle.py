@@ -14,7 +14,6 @@ Example usage:
     rifle.execute(["file1", "file2"])
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 from contextlib import contextmanager
 import os.path
@@ -142,7 +141,7 @@ except ImportError:
         if pid == 0:
             os.setsid()
             # pylint: disable=unspecified-encoding
-            with open(os.devnull, "r") as null_r:
+            with open(os.devnull) as null_r:
                 with open(os.devnull, "w") as null_w:
                     kwargs["stdin"] = null_r
                     kwargs["stdout"] = kwargs["stderr"] = null_w
@@ -177,7 +176,7 @@ def squash_flags(flags):
     return ''.join(f for f in flags if f not in exclude)
 
 
-class Rifle(object):  # pylint: disable=too-many-instance-attributes
+class Rifle:  # pylint: disable=too-many-instance-attributes
     delimiter1 = '='
     delimiter2 = ','
 
@@ -238,7 +237,7 @@ class Rifle(object):  # pylint: disable=too-many-instance-attributes
         if config_file is None:
             config_file = self.config_file
         # pylint: disable=unspecified-encoding
-        with open(config_file, "r") as fobj:
+        with open(config_file) as fobj:
             self.rules = []
             for line in fobj:
                 line = line.strip()
@@ -365,7 +364,7 @@ class Rifle(object):  # pylint: disable=too-many-instance-attributes
             self._app_flags += flags
         self._app_flags = squash_flags(self._app_flags)
         filenames = "' '".join(f.replace("'", "'\\\''") for f in files if "\x00" not in f)
-        return "set -- '%s'; %s" % (filenames, action)
+        return f"set -- '{filenames}'; {action}"
 
     def list_commands(self, files, mimetype=None, skip_ask=False):
         """List all commands that are applicable for the given files
@@ -433,16 +432,16 @@ class Rifle(object):  # pylint: disable=too-many-instance-attributes
                 found_at_least_one = True
         else:
             if label and label in get_executables():
-                cmd = '%s "$@"' % label
+                cmd = f'{label} "$@"'
                 command = self._build_command(files, cmd, flags)
 
         # Execute command
         if command is None:  # pylint: disable=too-many-nested-blocks
             if found_at_least_one:
                 if label:
-                    self.hook_logger("Label '%s' is undefined" % label)
+                    self.hook_logger(f"Label '{label}' is undefined")
                 else:
-                    self.hook_logger("Method number %d is undefined." % number)
+                    self.hook_logger(f"Method number {number} is undefined.")
             else:
                 self.hook_logger("No action found.")
         else:
@@ -519,8 +518,7 @@ class Rifle(object):  # pylint: disable=too-many-instance-attributes
 
                         target = command.split(';')[0].split('--')[1].strip()
                         app = command.split(';')[1].split('--')[0].strip()
-                        cmd = [os.environ['TERMCMD'], cmdflag, '%s %s'
-                               % (app, target)]
+                        cmd = [os.environ['TERMCMD'], cmdflag, f'{app} {target}']
                     elif term in ['guake']:
                         cmd = [os.environ['TERMCMD'], '-n', '${PWD}', cmdflag] + cmd
                     else:
@@ -564,7 +562,7 @@ def find_conf_path():
 
     if not os.path.isfile(conf_path):
         sys.stderr.write("Could not find a configuration file.\n"
-                         "Please create one at %s.\n" % default_conf_path)
+                         f"Please create one at {default_conf_path}.\n")
         return None
 
     return conf_path
@@ -602,10 +600,10 @@ def main():  # pylint: disable=too-many-locals
         try:
             conf_path = os.path.abspath(options.c)
         except OSError as ex:
-            sys.stderr.write("Unable to access specified configuration file: {0}\n".format(ex))
+            sys.stderr.write(f"Unable to access specified configuration file: {ex}\n")
             raise SystemExit(1)
         if not os.path.isfile(conf_path):
-            sys.stderr.write("Specified configuration file not found: {0}\n".format(conf_path))
+            sys.stderr.write(f"Specified configuration file not found: {conf_path}\n")
             raise SystemExit(1)
 
     if options.p.isdigit():
@@ -627,7 +625,7 @@ def main():  # pylint: disable=too-many-locals
         # print(rifle.list_commands(sys.argv[1:]))
         if options.l:
             for count, cmd, label, flags in rifle.list_commands(positional):
-                print("%d:%s:%s:%s" % (count, label or '', flags, cmd))
+                print(f"{count}:{label or ''}:{flags}:{cmd}")
         else:
             try:
                 result = rifle.execute(positional, number=number, label=label, flags=options.f)
@@ -636,8 +634,7 @@ def main():  # pylint: disable=too-many-locals
             else:
                 if result == ASK_COMMAND:
                     # TODO: implement interactive asking for file type?
-                    print("Unknown file type: %s" %
-                          rifle.get_mimetype(positional[0]))
+                    print(f"Unknown file type: {rifle.get_mimetype(positional[0])}")
 
     sys.exit(exit_code)
 

@@ -3,7 +3,6 @@
 
 """The BrowserColumn widget displays the contents of a directory or file."""
 
-from __future__ import (absolute_import, division, print_function)
 
 import curses
 import stat

@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 from os import listdir
 from os.path import getsize, isdir
@@ -22,8 +21,7 @@ def hash_chunks(filepath, h=None):
             h.update(filepath)
         yield h.hexdigest()
         for fp in listdir(filepath):
-            for fp_chunk in hash_chunks(fp, h=h):
-                yield fp_chunk
+            yield from hash_chunks(fp, h=h)
     elif getsize(filepath) == 0:
         yield h.hexdigest()
     else:

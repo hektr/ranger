@@ -1,7 +1,6 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-from __future__ import (absolute_import, division, print_function)
 
 import os
 import sys
@@ -393,10 +392,9 @@ class UI(  # pylint: disable=too-many-instance-attributes,too-many-public-method
             except UnicodeError:
                 pass
             else:
-                for fmt_tup in fmt_tups:
-                    sys.stdout.write("%sranger:%s%s" % fmt_tup)
+                for escape, title_cwd, end_bel in fmt_tups:
+                    sys.stdout.write(f"{escape}ranger:{title_cwd}{end_bel}")
                     sys.stdout.flush()
-
         self.win.refresh()
 
     def finalize(self):
@@ -537,7 +535,7 @@ class UI(  # pylint: disable=too-many-instance-attributes,too-many-public-method
                 self.fm.notify("Could not restore multiplexer window name!",
                                bad=True)
 
-            sys.stdout.write("\033k{0}\033\\".format(self._multiplexer_title))
+            sys.stdout.write(f"\033k{self._multiplexer_title}\033\\")
             sys.stdout.flush()
 
     def hint(self, text=None):
@@ -572,8 +570,10 @@ class UI(  # pylint: disable=too-many-instance-attributes,too-many-public-method
                 self.browser = new_browser
                 self.redraw_window()
         else:
-            raise ValueError("Attempting to set invalid viewmode `%s`, should "
-                             "be one of `%s`." % (value, "`, `".join(self.ALLOWED_VIEWMODES)))
+            raise ValueError(
+                f"Attempting to set invalid viewmode `{value}`, should "
+                f"be one of `{'`, `'.join(self.ALLOWED_VIEWMODES)}`."
+            )
 
     viewmode = property(_get_viewmode, _set_viewmode)
 

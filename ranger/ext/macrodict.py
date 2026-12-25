@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 import sys
 
 
@@ -15,7 +14,7 @@ def macro_val(thunk, fallback=MACRO_FAIL):
 try:
     from collections.abc import MutableMapping  # pylint: disable=no-name-in-module
 except ImportError:
-    from collections import MutableMapping  # pylint: disable=deprecated-class
+    from collections.abc import MutableMapping  # pylint: disable=deprecated-class
 
 
 class MacroDict(MutableMapping):
@@ -47,7 +46,7 @@ class MacroDict(MutableMapping):
     """
 
     def __init__(self, *args, **kwargs):
-        super(MacroDict, self).__init__()
+        super().__init__()
         self.__dict__.update(*args, **kwargs)
 
     def __setitem__(self, key, value):

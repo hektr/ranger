@@ -8,7 +8,6 @@ print for the current file.  The right side shows directory information
 such as the space used by all the files in this directory.
 """
 
-from __future__ import (absolute_import, division, print_function)
 
 import curses
 import os
@@ -165,7 +164,7 @@ class StatusBar(Widget):  # pylint: disable=too-many-instance-attributes
             return
 
         if self.fm.mode != 'normal':
-            perms = '--%s--' % self.fm.mode.upper()
+            perms = f'--{self.fm.mode.upper()}--'
         else:
             perms = target.get_permission_string()
         how = 'good' if getuid() == stat.st_uid else 'bad'
@@ -201,10 +200,9 @@ class StatusBar(Widget):  # pylint: disable=too-many-instance-attributes
             target.fm.get_directory(os.path.dirname(target.path))
         if directory.vcs and directory.vcs.track:
             if directory.vcs.rootvcs.branch:
-                vcsinfo = '({0:s}: {1:s})'.format(
-                    directory.vcs.rootvcs.repotype, directory.vcs.rootvcs.branch)
+                vcsinfo = f'({directory.vcs.rootvcs.repotype:s}: {directory.vcs.rootvcs.branch:s})'
             else:
-                vcsinfo = '({0:s})'.format(directory.vcs.rootvcs.repotype)
+                vcsinfo = f'({directory.vcs.rootvcs.repotype:s})'
             left.add_space()
             left.add(vcsinfo, 'vcsinfo')
 
@@ -314,7 +312,7 @@ class StatusBar(Widget):  # pylint: disable=too-many-instance-attributes
             elif pos >= max_pos:
                 right.add('Bot', base, 'bot')
             else:
-                right.add('{0:0.0%}'.format((pos / max_pos)),
+                right.add(f'{(pos / max_pos):0.0%}',
                           base, 'percentage')
         else:
             right.add('0/0  All', base, 'all')
@@ -348,7 +346,7 @@ def get_free_space(path):
     return stat.f_bavail * stat.f_frsize
 
 
-class Message(object):  # pylint: disable=too-few-public-methods
+class Message:  # pylint: disable=too-few-public-methods
     elapse = None
     text = None
     bad = False

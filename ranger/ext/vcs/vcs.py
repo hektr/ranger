@@ -3,13 +3,11 @@
 
 """VCS module"""
 
-from __future__ import (absolute_import, division, print_function)
 
 import os
 import subprocess
 import threading
 import time
-from io import open
 
 from ranger.ext import spawn
 
@@ -24,7 +22,7 @@ class VcsError(Exception):
     """VCS exception"""
 
 
-class Vcs(object):  # pylint: disable=too-many-instance-attributes
+class Vcs:  # pylint: disable=too-many-instance-attributes
     """
     This class represents a version controlled path, abstracting the usual
     operations from the different supported backends.
@@ -71,10 +69,10 @@ class Vcs(object):  # pylint: disable=too-many-instance-attributes
     def init_state(self, dirobj):
         self.obj = dirobj
         self.path = dirobj.path
-        self.repotypes_settings = set(
+        self.repotypes_settings = {
             repotype for repotype, values in self.REPOTYPES.items()
             if getattr(dirobj.settings, values['setting']) in ('enabled', 'local')
-        )
+        }
 
         self.root, self.repodir, self.repotype, self.links = self._find_root(self.path)
         self.is_root = self.obj.path == self.root
@@ -147,7 +145,7 @@ class Vcs(object):  # pylint: disable=too-many-instance-attributes
                     subprocess.check_call(cmd, cwd=path, stdout=fd_devnull, stderr=fd_devnull)
                 return None
         except (subprocess.CalledProcessError, OSError):
-            raise VcsError('{0:s}: {1:s}'.format(str(cmd), path))
+            raise VcsError(f'{str(cmd):s}: {path:s}')
 
     def _get_repotype(self, path):
         """Get type for path"""
@@ -238,7 +236,7 @@ class VcsRoot(Vcs):  # pylint: disable=abstract-method
         if self.status_subpaths is None:
             return 'none'
 
-        statuses = set(status for path, status in self.status_subpaths.items())
+        statuses = {status for path, status in self.status_subpaths.items()}
         for status in self.DIRSTATUSES:
             if status in statuses:
                 return status
@@ -381,8 +379,8 @@ class VcsRoot(Vcs):  # pylint: disable=abstract-method
 
         # check if path contains some file in status
         if is_directory:
-            statuses = set(status for subpath, status in self.status_subpaths.items()
-                           if subpath.startswith(relpath + '/'))
+            statuses = {status for subpath, status in self.status_subpaths.items()
+                        if subpath.startswith(relpath + '/')}
             for status in self.DIRSTATUSES:
                 if status in statuses:
                     return status
@@ -393,7 +391,7 @@ class VcsThread(threading.Thread):  # pylint: disable=too-many-instance-attribut
     """VCS thread"""
 
     def __init__(self, ui):
-        super(VcsThread, self).__init__()
+        super().__init__()
         self.daemon = True
         self._ui = ui
         self._queue = queue.Queue()
